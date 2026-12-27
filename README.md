@@ -1,4 +1,4 @@
-# 《无人永生2》简体中文汉化
+# 《无人永生2：谍入险境》简体中文汉化
 
 *No One Lives Forever 2: A Spy in H.A.R.M.'s Way*（NOLF2）的简体中文汉化，基于 [NOLF 2 Modernizer](https://github.com/haekb/nolf2-modernizer)。
 
@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **2.0**：制作完成，正在做游戏内测试，还没有发布。
+- **2.0**：当前版本，已通关测试，在[发布页](https://github.com/jyh9521/NOLF2-CN/releases/tag/2.0)下载。
 - **1.1**：旧方案的最后一个版本，见 [v1.1 发布页](https://github.com/jyh9521/NOLF2-CN/releases/tag/1.1)和[当时的文档](docs/history/v1.1/)。
 - **支持的游戏**：已升级到 1.3 的游戏。启动器会检查 `Lithtech.exe`，版本不对会直接提示。
 - **系统**：Windows 10 1903 或更高版本。
