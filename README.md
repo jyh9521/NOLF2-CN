@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **2.0**：制作中，还没有发布。
+- **2.0**：制作完成，正在做游戏内测试，还没有发布。
 - **1.1**：旧方案的最后一个版本，见 [v1.1 发布页](https://github.com/jyh9521/NOLF2-CN/releases/tag/1.1)和[当时的文档](docs/history/v1.1/)。
 - **支持的游戏**：已升级到 1.3 的游戏。启动器会检查 `Lithtech.exe`，版本不对会直接提示。
 - **系统**：Windows 10 1903 或更高版本。
@@ -40,7 +40,7 @@
 | `patches/modernizer.patch` | 对 Modernizer 的全部改动 |
 | `src/` | 启动器 |
 | `assets/fonts/` | 四套游戏字体 |
-| `assets/image-fonts/` | 重绘图片用的十套字体 |
+| `assets/image-fonts/` | 重绘图片用的九套字体 |
 | `tools/` | 构建脚本、REZ 封包工具、字符串表工具、图片重绘工具、字体生成工具 |
 | `docs/` | [重建指南](docs/REBUILD.md)、[技术说明](docs/technical-zh.md)、1.1 的历史文档 |
 

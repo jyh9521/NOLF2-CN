@@ -48,7 +48,7 @@
 
 `assets/fonts/` 里的四个字体由 Noto Sans SC、Noto Serif SC 和霞鹜文楷修改而来，来源和版权声明见 [assets/fonts/README.md](assets/fonts/README.md)。
 
-`assets/image-fonts/` 里的十套字体见 [assets/image-fonts/README.md](assets/image-fonts/README.md)。
+`assets/image-fonts/` 里的九套字体见 [assets/image-fonts/README.md](assets/image-fonts/README.md)。
 
 - 许可全文见 [`licenses/OFL.txt`](licenses/OFL.txt)。
 - 字体经过裁剪，属于衍生版本，所以改用了 `NOLF2 CN` 开头的名称，没有使用保留字体名称。

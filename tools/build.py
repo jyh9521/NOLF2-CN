@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -112,6 +113,13 @@ def set_text_resources(program: Path, texts: dict[str, Path]) -> None:
         raise RuntimeError(f"cannot change {program}")
 
 
+def copy_program(source: Path, target: Path, tree: Path) -> None:
+    """Copy a compiled file without the location of the source folder, which the compiler writes into it."""
+    folder = str(tree).encode("mbcs")
+    data = re.sub(re.escape(folder), lambda found: b"." * len(found[0]), source.read_bytes(), flags=re.IGNORECASE)
+    target.write_bytes(data)
+
+
 def make_images(game: Path, pack: Path | None, folder: Path, model: Path) -> list[Path]:
     """Redraw the images with text; returns the standard set and, with the texture pack, its own set."""
     source = [ROOT / "tools/images.py", ROOT / "translations/images.txt", *(ROOT / "assets/image-fonts").glob("*.ttf")]
@@ -182,9 +190,9 @@ def main() -> int:
         for font in (ROOT / "assets/fonts").glob("*.TTF"):
             shutil.copyfile(font, content / "Interface/Fonts" / font.name)
         shutil.copyfile(ROOT / "translations/JUKEBOX.TXT", content / "Attributes/Jukebox.txt")
-        shutil.copyfile(built / "ClientShellDLL/TO2/CShell.dll", content / "CSHELL.DLL")
-        shutil.copyfile(built / "ObjectDll/TO2/Object.lto", content / "OBJECT.LTO")
-        shutil.copyfile(built / "ClientFxDll/ClientFx.fxd", content / "CLIENTFX.FXD")
+        copy_program(built / "ClientShellDLL/TO2/CShell.dll", content / "CSHELL.DLL", tree)
+        copy_program(built / "ObjectDll/TO2/Object.lto", content / "OBJECT.LTO", tree)
+        copy_program(built / "ClientFxDll/ClientFx.fxd", content / "CLIENTFX.FXD", tree)
         shutil.copytree(images[0], content, dirs_exist_ok=True)
         rez.create(content, package / "NOLF2_CN.REZ")
         if len(images) > 1:
@@ -196,7 +204,7 @@ def main() -> int:
             f'cl /nologo /utf-8 /std:c++17 /W4 /EHsc /O2 /MT /DUNICODE /Fo"{work}\\\\" /Fe"{output}\\{LAUNCHER}" '
             f'launcher.cpp "{work}\\launcher.res" /link /SUBSYSTEM:WINDOWS', ROOT / "src")
 
-    shutil.copyfile(tree / "Game/Release/JServerDir.dll", package / "JServerDir.dll")
+    copy_program(tree / "Game/Release/JServerDir.dll", package / "JServerDir.dll", tree)
     shutil.copyfile(tree / "libs/SDL2-2.0.12/lib/x86/SDL2.dll", package / "SDL2.dll")
     for path in runtime_libraries():
         shutil.copyfile(path, package / path.name)
