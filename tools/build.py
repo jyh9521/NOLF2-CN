@@ -209,6 +209,7 @@ def main() -> int:
     for path in runtime_libraries():
         shutil.copyfile(path, package / path.name)
     shutil.copyfile(tree / "Assets/JServerInfo.txt", output / "JServerInfo.txt")
+    shutil.copyfile(ROOT / "assets/Default.prf", package / "Default.prf")
     shutil.copyfile(ROOT / "docs/安装说明.txt", output / "无人永生2中文版说明.txt")
     shutil.copytree(ROOT / "licenses", package / "licenses", dirs_exist_ok=True)
 

@@ -21,6 +21,7 @@
 | 图片文字 | 保留英文 | 按原有风格重绘成中文，另有高清版 |
 | 译文 | 有少量漏译 | 全文校对，统一人名、武器和道具名称 |
 | 分辨率 | 1280×720 窗口 | 按显示器的分辨率无边框运行 |
+| 操作 | 2002 年的默认键位 | 改成现在常见的射击游戏键位 |
 | 安装 | 覆盖游戏文件，用批处理启动 | 只新增文件，一个启动器 |
 
 存档名、聊天和控制台支持输入中文。装不装[高清贴图包](https://nolfgirl.net/Unityhq/forums/files/file/194-no-one-lives-forever-2-upscaled-texture-pack/)都能用，启动器会自动识别。
@@ -39,6 +40,7 @@
 | `translations/` | 译文表、图片文字表、制作人员名单和格式说明 |
 | `patches/modernizer.patch` | 对 Modernizer 的全部改动 |
 | `src/` | 启动器 |
+| `assets/Default.prf` | 默认键位和设置 |
 | `assets/fonts/` | 四套游戏字体 |
 | `assets/image-fonts/` | 重绘图片用的九套字体 |
 | `tools/` | 构建脚本、REZ 封包工具、字符串表工具、图片重绘工具、字体生成工具 |
