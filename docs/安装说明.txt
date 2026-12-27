@@ -13,7 +13,7 @@
 
 【高清贴图】
 把高清贴图包的三个文件（Upscale.PART1.REZ 到 PART3.REZ）放进 Custom\Mods\Modernizer 文件夹（没有就新建），启动器会自动加载。
-想让图片里的中文也是高清的，再把单独下载的 NOLF2_CN_HD.REZ 放进同一个文件夹。
+想让图片里的中文也是高清的，再下载 NOLF2_CN_HD_2.0.7z，解压后把里面的 Custom 文件夹复制到游戏根目录。
 
 【卸载】
 删除“无人永生2.exe”、“无人永生2中文版说明.txt”、“JServerInfo.txt”和“NOLF2_CN”文件夹。存档在 Save 文件夹里，不受影响。
