@@ -20,8 +20,13 @@
 [INTERFACE/HUD/SPRTEX/TRACK1.DTX, INTERFACE/HUD/SPRTEX/TRACK2.DTX, INTERFACE/HUD/SPRTEX/TRACK3.DTX]
 31,0,69,8 | TRACKING | 追踪中 | keep cut c:00aa28 f:groovy z:1 track:0.15
 
+# 游戏不看这张图的透明通道，底色要和载入画面的底色完全一样
 [INTERFACE/MENU/SKINS/LOAD.DTX]
-1,32,98.5,67.5 | LOADING | 载入中 | cut c:ffffff w:900 z:1.15 track:0.2
+0,0,100,100 | LOADING |  | cut bg:febf12 fill
+1,32,98.5,67.5 | (loading) | 载入中 | keep cut:255 c:ffffff w:900 z:1.15 track:0.2
+[INTERFACE/MENU/SKINS/LOAD.DTX@standard]
+0,0,100,100 | LOADING |  | cut bg:ffbe12 fill
+1,32,98.5,67.5 | (loading) | 载入中 | keep cut:255 c:ffffff w:900 z:1.15 track:0.2
 
 [INTERFACE/MENU/SPRTEX/ABIGAIL.DTX]
 52.5,10.6,58.3,21.4 | Hi |  | ink:0c0c0c it:36 all grow:0 d:0.04 net
