@@ -1,5 +1,5 @@
 diff --git a/Assets/Mod/Attributes/Layout.txt b/Assets/Mod/Attributes/Layout.txt
-index 5d13ae1..4dc8fa7 100644
+index 5d13ae1..aa2f565 100644
 --- a/Assets/Mod/Attributes/Layout.txt
 +++ b/Assets/Mod/Attributes/Layout.txt
 @@ -126,10 +126,10 @@ Light2				= "MainRight"
@@ -15,6 +15,15 @@ index 5d13ae1..4dc8fa7 100644
  GameTypeRect		= (320,208,585,306)
  FrameTexture		= "interface\menu\sprtex\menuframe2.dtx"
  
+@@ -1582,7 +1582,7 @@ BasePos		= (170,60)
+ Width		= 300
+ MessageTime	= 7.5
+ MessageFade	= 1.5
+-MaxMessages	= 5
++MaxMessages	= 6
+ MaxHistory	= 10
+ 
+ [Scores]
 @@ -2482,8 +2482,8 @@ TextDisColor	= <128.0, 128.0, 128.0>
  
  [Transition0]	//----------------------------	Main
@@ -766,6 +775,32 @@ index f1b7118..6b189dc 100644
  			if (nID[i])
  			{
  				LoadString(nID[i],szStr,sizeof(szStr));
+diff --git a/Game/ClientShellDLL/ClientShellShared/HUDMessageQueue.cpp b/Game/ClientShellDLL/ClientShellShared/HUDMessageQueue.cpp
+index 679bcb1..16c65a5 100644
+--- a/Game/ClientShellDLL/ClientShellShared/HUDMessageQueue.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/HUDMessageQueue.cpp
+@@ -172,7 +172,20 @@ void CHUDMessageQueue::Render()
+ 	else
+ 	{
+ 		MessageArray::reverse_iterator iter;
+-		
++
++		// The list grows upwards.  When it is too tall for the space above it, move all of it
++		// down so that the oldest message is not cut off by the edge of the screen.
++		const int kTopMargin = 8;
++		MessageArray& shown = m_bShowHistory ? m_HistoryMsgs : m_ActiveMsgs;
++		int nTotalHeight = kTopMargin;
++		for (iter = shown.rbegin(); iter != shown.rend(); iter++)
++		{
++			if ((*iter)->IsVisible())
++				nTotalHeight += (*iter)->GetBaseHeight();
++		}
++		if (pos.y < nTotalHeight)
++			pos.y = nTotalHeight;
++
+ 		if (m_bShowHistory)
+ 		{
+ 			iter = m_HistoryMsgs.rbegin();
 diff --git a/Game/ClientShellDLL/ClientShellShared/HUDScores.cpp b/Game/ClientShellDLL/ClientShellShared/HUDScores.cpp
 index 608a8de..21be603 100644
 --- a/Game/ClientShellDLL/ClientShellShared/HUDScores.cpp
