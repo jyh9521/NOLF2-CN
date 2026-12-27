@@ -1,3 +1,21 @@
+diff --git a/Assets/JServerInfo.txt b/Assets/JServerInfo.txt
+index fd5dc28..8f33be5 100644
+--- a/Assets/JServerInfo.txt
++++ b/Assets/JServerInfo.txt
+@@ -4,11 +4,11 @@
+ // Below are some various settings you can tweak
+ // in case the master server ever goes under
+ //
+-// Master server provided by OpenSpy (https://openspy.net/)
++// Master server provided by 333networks (https://333networks.com/)
+ //
+ /////////////////////////////////////////////////////////////////////////////////////////
+ [Info]
+-Server="master.openspy.net"
++Server="master.333networks.com"
+ PortHTTP=80
+ PortTCP=28900
+ PortUDP=27900
 diff --git a/Assets/Mod/Attributes/Layout.txt b/Assets/Mod/Attributes/Layout.txt
 index 5d13ae1..77c63bb 100644
 --- a/Assets/Mod/Attributes/Layout.txt
@@ -68,6 +86,19 @@ index 7ea8d60..63b2251 100644
  }
  
  /*!
+diff --git a/Game/ClientFxDLL/BaseFx.cpp b/Game/ClientFxDLL/BaseFx.cpp
+index a4dbbef..cc1fbef 100644
+--- a/Game/ClientFxDLL/BaseFx.cpp
++++ b/Game/ClientFxDLL/BaseFx.cpp
+@@ -467,7 +467,7 @@ void CBaseFX::CalcColour(float tmElapsed, float tmLifespan, float *pRed, float *
+ 			}
+ 			else
+ 			{
+-				*pAlpha = endKey.m_red / 255.0f;
++				*pRed	= endKey.m_red / 255.0f;
+ 				*pGreen = endKey.m_green / 255.0f;
+ 				*pBlue	= endKey.m_blue / 255.0f;
+ 				*pAlpha = endKey.m_alpha / 255.0f;
 diff --git a/Game/ClientRes/TO2/afxres.h b/Game/ClientRes/TO2/afxres.h
 new file mode 100644
 index 0000000..8c3edc9
@@ -88,6 +119,146 @@ index 4c4423c..d0cc40f 100644
  			GetHelpString(m_dwCurrHelpID,m_nSelection,szHelpText,sizeof(szHelpText));
  
  			if (s_pHelpStr && strlen(szHelpText))
+diff --git a/Game/ClientShellDLL/ClientShellShared/CMoveMgr.cpp b/Game/ClientShellDLL/ClientShellShared/CMoveMgr.cpp
+index 6d58619..9747625 100644
+--- a/Game/ClientShellDLL/ClientShellShared/CMoveMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/CMoveMgr.cpp
+@@ -673,8 +673,19 @@ bool CMoveMgr::CanSave() const
+ //
+ // ----------------------------------------------------------------------- //
+ 
++// Several amounts in this file are applied once per frame.  They were tuned at about 60 frames
++// a second, so faster frames get their share of a 60th of a second.
++static const float s_fTunedFrame = 1.0f / 60.0f;
++
++static float GetTunedFrameShare()
++{
++	return LTMIN(1.0f, g_pGameClientShell->GetFrameTime() / s_fTunedFrame);
++}
++
+ void CMoveMgr::UpdateInLiquid(CContainerInfo *pInfo)
+ {
++	static bool s_bWasOnSurface = false;
++	static float s_fSurfaceRise = 0.0f;
+     m_bBodyInLiquid = LTTRUE;
+ 
+ 	// Ladder physics takes priority over liquid...
+@@ -697,7 +708,23 @@ void CMoveMgr::UpdateInLiquid(CContainerInfo *pInfo)
+ 		// Disable gravity.
+ 		g_pCommonLT->SetObjectFlags(m_hObject, OFT_Flags, 0, FLAG_GRAVITY);
+ 
+-		if (bMoving)  // Turn off y acceleration and velocity
++		// The rise used to stop one frame after the head broke the surface, so the player
++		// floated lower the faster the game ran.  Let it last as long as it does at 60.
++		if (!s_bWasOnSurface)
++		{
++			s_bWasOnSurface = true;
++			s_fSurfaceRise = 1.5f * s_fTunedFrame * (1.0f - GetTunedFrameShare());
++		}
++		else
++		{
++			s_fSurfaceRise -= g_pGameClientShell->GetFrameTime();
++		}
++
++		if (bMoving && s_fSurfaceRise > 0.0f)
++		{
++			// Still coming up...
++		}
++		else if (bMoving)  // Turn off y acceleration and velocity
+ 		{
+ 			if (vVel.y > 0.0f || curAccel.y > 0.0f)
+ 			{
+@@ -713,6 +740,8 @@ void CMoveMgr::UpdateInLiquid(CContainerInfo *pInfo)
+ 	}
+ 	else if (bHeadInLiquid)
+ 	{
++		s_bWasOnSurface = false;
++
+ 		// Disable gravity.
+ 		g_pCommonLT->SetObjectFlags(m_hObject, OFT_Flags, 0, FLAG_GRAVITY);
+ 
+@@ -1115,8 +1144,9 @@ void CMoveMgr::UpdateMotion()
+ 
+ 		// Dampen velocity...
+ 		g_pPhysicsLT->GetVelocity(m_hObject, &vVec);
+-		vVec.x *= 0.5f;
+-		vVec.z *= 0.5f;
++		float fDampen = powf(0.5f, GetTunedFrameShare());
++		vVec.x *= fDampen;
++		vVec.z *= fDampen;
+ 		if (vVec.y > 0.0f) vVec.y = 0.0f;
+ 
+ 		g_pPhysicsLT->SetVelocity(m_hObject, &vVec);
+@@ -1221,7 +1251,23 @@ void CMoveMgr::UpdateNormalMotion()
+ 
+ 	// Limit velocity...
+ 
+-	if (m_bBodyInLiquid || m_bBodyOnLadder)
++	// The physics accelerates past the limit during the frame, and this brings the speed back
++	// at the start of the next one.  Doing that every frame makes the player slower the faster
++	// the game runs, so do it 60 times a second.
++	static float s_fLimitTime = 0.0f;
++	bool bLimitVelocity = false;
++	s_fLimitTime += g_pGameClientShell->GetFrameTime();
++	if (s_fLimitTime >= s_fTunedFrame - 0.001f)
++	{
++		bLimitVelocity = true;
++		s_fLimitTime = LTCLAMP(s_fLimitTime - s_fTunedFrame, 0.0f, s_fTunedFrame);
++	}
++
++	if (!bLimitVelocity)
++	{
++		// Not yet...
++	}
++	else if (m_bBodyInLiquid || m_bBodyOnLadder)
+ 	{
+         LTBOOL bCapY = LTTRUE;
+ 
+@@ -1457,6 +1503,12 @@ void CMoveMgr::UpdateNormalMotion()
+ 		{
+ 			vel.y = fJumpVel;
+ 
++			// The jump out of the water gets this frame's push upwards as well.
++			if (m_bSwimmingJump && vAccel.y > 0.0f)
++			{
++				vel.y += vAccel.y * s_fTunedFrame * (1.0f - GetTunedFrameShare());
++			}
++
+             m_bJumped            = LTTRUE;
+             m_bSwimmingOnSurface = LTFALSE;
+             g_bJumpRequested     = LTFALSE;
+@@ -1468,7 +1520,7 @@ void CMoveMgr::UpdateNormalMotion()
+ 
+ 	if (g_pPlayerMgr->IsSpectatorMode())
+ 	{
+-		vel *= 0.9f;
++		vel *= powf(0.9f, GetTunedFrameShare());
+ 		if (vel.Length() < 0.1f)
+ 		{
+ 			vel.Init();
+@@ -1761,7 +1813,9 @@ void CMoveMgr::UpdatePushers()
+ 						}
+ 
+ 						pushVec = myPos - pPusher->m_Pos;
+-						pushVec *= velocity / pushVec.Length();
++						float fPushDist = pushVec.Length();
++						if (fPushDist < 0.001f) continue;
++						pushVec *= GetTunedFrameShare() * velocity / fPushDist;
+ 
+ 						vel = GetVelocity();
+ 						vel += pushVec;
+@@ -1998,7 +2052,10 @@ void CMoveMgr::MoveLocalSolidObject()
+ 	info.m_dt = g_pGameClientShell->GetFrameTime();
+ 	pPhysics->UpdateMovement(&info);
+ 
+-	if (info.m_Offset.MagSqr() > 0.01f)
++	// Ignore tiny moves, but don't take a slow walk at a high frame rate for one.
++	float fMinMove = 0.1f * GetTunedFrameShare();
++
++	if (info.m_Offset.MagSqr() > fMinMove * fMinMove)
+ 	{
+ 		g_pLTClient->GetObjectPos(m_hObject, &curPos);
+ 		newPos = curPos + info.m_Offset;
 diff --git a/Game/ClientShellDLL/ClientShellShared/ChainedFX.cpp b/Game/ClientShellDLL/ClientShellShared/ChainedFX.cpp
 index 16fcf0a..85127cb 100644
 --- a/Game/ClientShellDLL/ClientShellShared/ChainedFX.cpp
@@ -118,6 +289,21 @@ index 16fcf0a..85127cb 100644
  		pFX = g_pLayoutMgr->GetFX(m_szIntroName);
  
  	if (pFX)
+diff --git a/Game/ClientShellDLL/ClientShellShared/CheatMgr.cpp b/Game/ClientShellDLL/ClientShellShared/CheatMgr.cpp
+index bfe54ed..bde0aef 100644
+--- a/Game/ClientShellDLL/ClientShellShared/CheatMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/CheatMgr.cpp
+@@ -59,8 +59,8 @@ CCheatMgr::CheatInfo CCheatMgr::s_CheatInfo[] = {
+     { "CSVJA",			LTFALSE },	// build			- build info
+     { "RC@P@P\\Y\\_YXHP",	LTFALSE },	// secretsquirrel	- build guid
+ 	{ "FWJI@A^H",		LTFALSE },	// gimmegun <gun>	- give specific weapon
+-	{ "DUHWNUVL",		LTFALSE },	// gimmemod <mod>	- give specific mod
+-	{ "FWJI@WHN",		LTFALSE },	// gimmegear <gear> - give specific gear
++	{ "FWJI@WHN",		LTFALSE },	// gimmemod <mod>	- give specific mod
++	{ "FWJI@ANI[",		LTFALSE },	// gimmegear <gear> - give specific gear
+ 	{ "FWJI@KVUV",		LTFALSE },	// gimmeammo <ammo> - give specific ammo
+     { "NBSQ^O",			LTFALSE },  // obtuse			- enables the console in release builds (not supported currently)
+     { "RIVJIf",			LTFALSE },  // skillz			- give skill points
 diff --git a/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp b/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp
 index e742310..940b74d 100644
 --- a/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp
@@ -388,7 +574,7 @@ index a494943..eb1faaa 100644
  void LoadString(int messageCode, char *outBuf, int outBufLen);
  
 diff --git a/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp b/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp
-index e22b1ff..178fb47 100644
+index e22b1ff..d163a69 100644
 --- a/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp
 +++ b/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp
 @@ -1189,7 +1189,7 @@ void CClientWeapon::ChangeAmmoWithReload( uint8 nNewAmmoId, bool bForce /*=false
@@ -400,6 +586,32 @@ index e22b1ff..178fb47 100644
  				FormatString(IDS_CHANGING_AMMO, szMsg, sizeof(szMsg), m_pAmmo->szShortName);
  				std::string icon = m_pAmmo->GetNormalIcon();
  				g_pPickupMsgs->AddMessage(szMsg, icon.c_str());
+@@ -1532,7 +1532,11 @@ void CClientWeapon::UpdateMovementPerturb()
+ 	m_fLastPitch = vPlayerRot.x;
+ 	m_fLastYaw = vPlayerRot.y;
+ 
+-	LTFLOAT fRotPerturb = ns_vtPerturbRotationEffect.GetFloat() * (fPitchDiff + fYawDiff) / (2.0f + ns_vtFastTurnRate.GetFloat() * fDelta);
++	// The effect was tuned for how far we turn in a 60th of a second...
++	LTFLOAT fTurnTime = LTMAX(fDelta, 1.0f / 60.0f);
++	LTFLOAT fTurn = (fPitchDiff + fYawDiff) * fTurnTime / LTMAX(fDelta, 0.001f);
++
++	LTFLOAT fRotPerturb = ns_vtPerturbRotationEffect.GetFloat() * fTurn / (2.0f + ns_vtFastTurnRate.GetFloat() * fTurnTime);
+ 	if (fRotPerturb > 1.0f)
+ 	{
+ 		fRotPerturb = 1.0f;
+diff --git a/Game/ClientShellDLL/ClientShellShared/ConsoleMgr.cpp b/Game/ClientShellDLL/ClientShellShared/ConsoleMgr.cpp
+index 30df81e..e1abe11 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ConsoleMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ConsoleMgr.cpp
+@@ -305,7 +305,7 @@ void ConsoleMgr::Send()
+ 	m_iCommandHistoryPosition = m_CommandHistory.size() - 1;
+ 
+ 	// Echo it back
+-	g_pLTClient->CPrint(m_szEdit);
++	g_pLTClient->CPrint("%s", m_szEdit);
+ 
+ 	// Send it off!
+ 	g_pLTClient->RunConsoleString(m_szEdit);
 diff --git a/Game/ClientShellDLL/ClientShellShared/Credits.cpp b/Game/ClientShellDLL/ClientShellShared/Credits.cpp
 index fb650d7..e37ca56 100644
 --- a/Game/ClientShellDLL/ClientShellShared/Credits.cpp
@@ -441,6 +653,23 @@ index fb650d7..e37ca56 100644
  		{
  			m_fHoldTime = (float)atof(&sString[6]);
  			return(LTTRUE);
+diff --git a/Game/ClientShellDLL/ClientShellShared/FireFX.cpp b/Game/ClientShellDLL/ClientShellShared/FireFX.cpp
+index 15bb324..87f2636 100644
+--- a/Game/ClientShellDLL/ClientShellShared/FireFX.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/FireFX.cpp
+@@ -374,7 +374,11 @@ LTBOOL CFireFX::Update()
+ 
+ 	// Create the random spark particles...
+ 
+-	if (m_cs.bCreateSparks && GetRandom(1, 10) == 1)
++	// One chance in ten for each 60th of a second...
++
++	float fSparkChance = 0.1f * LTMIN(1.0f, g_pGameClientShell->GetFrameTime() * 60.0f);
++
++	if (m_cs.bCreateSparks && GetRandom(0.0f, 1.0f) < fSparkChance)
+ 	{
+ 		CSFXMgr* psfxMgr = g_pGameClientShell->GetSFXMgr();
+         if (!psfxMgr) return LTFALSE;
 diff --git a/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.cpp b/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.cpp
 index 5f126ce..1e55627 100644
 --- a/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.cpp
@@ -611,7 +840,7 @@ index fccc8a7..66bd225 100644
  #endif // __GADGET_DISABLER_H__
 \ No newline at end of file
 diff --git a/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp b/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
-index ea616e1..d6a1b99 100644
+index ea616e1..d50da9a 100644
 --- a/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
 +++ b/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
 @@ -12,6 +12,7 @@
@@ -662,7 +891,19 @@ index ea616e1..d6a1b99 100644
  
  	return LT_OK;
  }
-@@ -1930,6 +1946,9 @@ void CGameClientShell::PostUpdate()
+@@ -1704,8 +1720,9 @@ void CGameClientShell::Update()
+     m_fFrameTime = g_pLTClient->GetFrameTime();
+ #else
+ 	// Calculate our frametime - This is somehow more accurate than the engine's GetFrameTime().
+-	auto fCurrentTime = CWinUtil::GetTime();
+-	auto fDeltaTime = fCurrentTime - m_fLastFrametime;
++	// A float loses the milliseconds after a few hours, so take the difference in doubles.
++	double fCurrentTime = CWinUtil::GetExactTime();
++	float fDeltaTime = (float)(fCurrentTime - m_fLastFrametime);
+ 	m_fLastFrametime = fCurrentTime;
+ 	//
+ 
+@@ -1930,6 +1947,9 @@ void CGameClientShell::PostUpdate()
  
  	// Clear wheel delta
  	g_pGameInputMgr->SetWheelDelta(0);
@@ -672,7 +913,7 @@ index ea616e1..d6a1b99 100644
  }
  
  // ----------------------------------------------------------------------- //
-@@ -4597,6 +4616,10 @@ void DefaultModelHook (ModelHookData *pData, void *pUser)
+@@ -4597,6 +4617,10 @@ void DefaultModelHook (ModelHookData *pData, void *pUser)
  // --------------------------------------------------------------------------- //
  LRESULT CALLBACK HookedWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
  {
@@ -683,7 +924,7 @@ index ea616e1..d6a1b99 100644
  	switch(uMsg)
  	{
  		HANDLE_MSG(hWnd, WM_LBUTTONUP, CGameClientShell::OnLButtonUp);
-@@ -4787,6 +4810,9 @@ BOOL HookWindow()
+@@ -4787,6 +4811,9 @@ BOOL HookWindow()
  	
  	if (g_SDLWindow) {
  		g_pLTClient->CPrint("SDL2 found and hooked window!");
@@ -693,7 +934,7 @@ index ea616e1..d6a1b99 100644
  	}
  	else {
  		SDL_Log("Error hooking window: %s", SDL_GetError());
-@@ -4854,7 +4880,7 @@ void CGameClientShell::HandleWeaponPickup(uint8 nWeaponID, bool bSuccess /* = tr
+@@ -4854,7 +4881,7 @@ void CGameClientShell::HandleWeaponPickup(uint8 nWeaponID, bool bSuccess /* = tr
  	WEAPON const *pWeapon = g_pWeaponMgr->GetWeapon(nWeaponID);
  	if (!pWeapon) return;
  
@@ -702,7 +943,7 @@ index ea616e1..d6a1b99 100644
  	if (bSuccess)
  	{
  		if (g_pPlayerStats->HaveWeapon(nWeaponID) && g_pPlayerMgr->IsSearching())
-@@ -4912,11 +4938,11 @@ void CGameClientShell::HandleGearPickup(uint8 nGearId, bool bSuccess /* = true *
+@@ -4912,11 +4939,11 @@ void CGameClientShell::HandleGearPickup(uint8 nGearId, bool bSuccess /* = true *
  	int nNameId = pGear->nNameId;
  	if (!nNameId) return;
  
@@ -716,7 +957,7 @@ index ea616e1..d6a1b99 100644
  	if (bSuccess)
  	{
  		FormatString(IDS_GEARPICKUP,szMsg,sizeof(szMsg),szName);
-@@ -4951,11 +4977,11 @@ void CGameClientShell::HandleModPickup(uint8 nModId, bool bSuccess /* = true */)
+@@ -4951,11 +4978,11 @@ void CGameClientShell::HandleModPickup(uint8 nModId, bool bSuccess /* = true */)
  	int nNameId = pMod->nNameId;
  	if (!nNameId) return;
  
@@ -730,11 +971,33 @@ index ea616e1..d6a1b99 100644
  	if (bSuccess)
  	{
  		FormatString(IDS_MODPICKUP,szMsg,sizeof(szMsg),szName);
+diff --git a/Game/ClientShellDLL/ClientShellShared/GameClientShell.h b/Game/ClientShellDLL/ClientShellShared/GameClientShell.h
+index 75bc4f4..43558aa 100644
+--- a/Game/ClientShellDLL/ClientShellShared/GameClientShell.h
++++ b/Game/ClientShellDLL/ClientShellShared/GameClientShell.h
+@@ -397,7 +397,7 @@ private :
+ 	CJukeboxButeMgr* m_pJukeboxButeMgr;
+ 	GameInputMgr* m_pGameInputMgr;
+ 
+-	LTFLOAT m_fLastFrametime;
++	double m_fLastFrametime;
+ };
+ 
+ void DefaultModelHook(ModelHookData *pData, void *pUser);
 diff --git a/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp b/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp
-index 0434424..666604e 100644
+index 0434424..57b5e8b 100644
 --- a/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp
 +++ b/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp
-@@ -1103,7 +1103,7 @@ bool GameInputMgr::TrackDevice(DeviceInput* pInputAttay, uint32_t* pInOut)
+@@ -59,6 +59,8 @@ const TempBinding g_MouseBindings[] = {
+ 	{ "##3", "Left", MOUSE_LEFT_BUTTON, SDL_MOUSE_BUTTON_LEFT,  false },
+ 	{ "##4", "Right", MOUSE_RIGHT_BUTTON, SDL_MOUSE_BUTTON_RIGHT,  false } ,
+ 	{ "##5", "Middle", MOUSE_MIDDLE_BUTTON, SDL_MOUSE_BUTTON_MIDDLE,  false },
++	{ "##6", "Side 1", MOUSE_X1_BUTTON, SDL_MOUSE_BUTTON_X1,  false },
++	{ "##7", "Side 2", MOUSE_X2_BUTTON, SDL_MOUSE_BUTTON_X2,  false },
+ 	// Mouse Axis
+ 	{ "##x-axis", "Axis X", MOUSE_X_AXIS, SDL_MOUSE_AXIS_X, true },
+ 	{ "##y-axis", "Axis Y", MOUSE_Y_AXIS, SDL_MOUSE_AXIS_Y, true },
+@@ -1103,7 +1105,7 @@ bool GameInputMgr::TrackDevice(DeviceInput* pInputAttay, uint32_t* pInOut)
  
  	for (auto nDeviceType : g_pGameInputMgr->m_DeviceTrackingList)
  	{
@@ -743,7 +1006,7 @@ index 0434424..666604e 100644
  		{
  			break;
  		}
-@@ -1118,7 +1118,7 @@ bool GameInputMgr::TrackDevice(DeviceInput* pInputAttay, uint32_t* pInOut)
+@@ -1118,7 +1120,7 @@ bool GameInputMgr::TrackDevice(DeviceInput* pInputAttay, uint32_t* pInOut)
  
  		for (auto pBinding : g_pGameInputMgr->m_pAvailableObjects)
  		{
@@ -752,7 +1015,7 @@ index 0434424..666604e 100644
  			{
  				break;
  			}
-@@ -1282,6 +1282,7 @@ DeviceObject* GameInputMgr::GetDeviceObjects(uint32_t nDeviceFlags)
+@@ -1282,6 +1284,7 @@ DeviceObject* GameInputMgr::GetDeviceObjects(uint32_t nDeviceFlags)
  
  	for (auto pBinding : g_pGameInputMgr->m_pAvailableObjects)
  	{
@@ -760,7 +1023,7 @@ index 0434424..666604e 100644
  		DeviceObject* pDeviceObject = new DeviceObject();
  		if (!pDeviceObject)
  		{
-@@ -1396,7 +1397,7 @@ DeviceObject* GameInputMgr::GetDeviceObjects(uint32_t nDeviceFlags)
+@@ -1396,7 +1399,7 @@ DeviceObject* GameInputMgr::GetDeviceObjects(uint32_t nDeviceFlags)
  					pDeviceObject->m_RangeHigh = 32768.0f;
  					pDeviceObject->m_ObjectType = CONTROLTYPE_ZAXIS;
  				}
@@ -769,6 +1032,28 @@ index 0434424..666604e 100644
  				{
  					pDeviceObject->m_RangeLow = 0.0f;
  					pDeviceObject->m_RangeHigh = 32768.0f;
+diff --git a/Game/ClientShellDLL/ClientShellShared/GameInputMgr.h b/Game/ClientShellDLL/ClientShellShared/GameInputMgr.h
+index 2c6e80a..8bb92f0 100644
+--- a/Game/ClientShellDLL/ClientShellShared/GameInputMgr.h
++++ b/Game/ClientShellDLL/ClientShellShared/GameInputMgr.h
+@@ -35,6 +35,8 @@ enum SDL_MouseButton {
+ 	SDL_MOUSE_BUTTON_LEFT = SDL_BUTTON_LEFT,
+ 	SDL_MOUSE_BUTTON_MIDDLE = SDL_BUTTON_MIDDLE,
+ 	SDL_MOUSE_BUTTON_RIGHT = SDL_BUTTON_RIGHT,
++	SDL_MOUSE_BUTTON_X1 = SDL_BUTTON_X1,
++	SDL_MOUSE_BUTTON_X2 = SDL_BUTTON_X2,
+ };
+ 
+ enum SDL_MouseAxis {
+@@ -55,6 +57,8 @@ enum ExtendedDIK {
+ 	MOUSE_LEFT_BUTTON = 3,
+ 	MOUSE_MIDDLE_BUTTON = 5,
+ 	MOUSE_RIGHT_BUTTON = 4,
++	MOUSE_X1_BUTTON = 6,
++	MOUSE_X2_BUTTON = 7,
+ };
+ 
+ // Used with EnableDevice to hold a list of unique data
 diff --git a/Game/ClientShellDLL/ClientShellShared/HUDChatInput.h b/Game/ClientShellDLL/ClientShellShared/HUDChatInput.h
 index 18a2d5b..8fdee7d 100644
 --- a/Game/ClientShellDLL/ClientShellShared/HUDChatInput.h
@@ -894,9 +1179,18 @@ index ac15e26..d15e69a 100644
  
  	ApplyPosition(g_pInterfaceResMgr->GetYRatio(), g_pInterfaceResMgr->Get4x3Offset());
 diff --git a/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp b/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
-index 0111858..1a7e472 100644
+index 0111858..14c71aa 100644
 --- a/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
 +++ b/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
+@@ -278,7 +278,7 @@ static LTBOOL HandleDebugKey(int key )
+ 		{
+ 			g_pLTClient->RunConsoleString( szTempStr );
+ #ifdef _DEBUG
+-			g_pLTClient->CPrint( szTempStr );
++			g_pLTClient->CPrint( "%s", szTempStr );
+ #endif
+ 		}
+ 
 @@ -643,6 +643,10 @@ void CInterfaceMgr::Term()
  	if (m_LoadingScreen.IsActive())
  		m_LoadingScreen.Hide();
@@ -928,6 +1222,24 @@ index 0111858..1a7e472 100644
  			if (nVictim == nLocalID)
  			{
  				// Scored againsts self.
+@@ -1937,7 +1941,7 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 				else
+ 					FormatString(IDS_ITAGGEDHIM, szTmp,sizeof(szTmp), m_ClientInfo.GetPlayerName (nVictim));
+ 
+-                g_pLTClient->CPrint(szTmp);
++                g_pLTClient->CPrint("%s", szTmp);
+ 				g_pChatMsgs->AddMessage(szTmp);//,eType);
+ 			}
+ 			else
+@@ -1962,7 +1966,7 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 						FormatString(IDS_HETAGGEDHIM, szTmp,sizeof(szTmp), m_ClientInfo.GetPlayerName (nScorer), m_ClientInfo.GetPlayerName (nVictim));
+ 				}
+ 
+-                g_pLTClient->CPrint(szTmp);
++                g_pLTClient->CPrint("%s", szTmp);
+ 				g_pChatMsgs->AddMessage(szTmp);
+ 			}
+ 
 @@ -2009,7 +2013,7 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
  				else
  				{
@@ -1020,6 +1332,26 @@ index f67c658..d1223e1 100644
  	m_dwScreenWidth = currentMode.m_Width;
  	m_dwScreenHeight = currentMode.m_Height;
  
+diff --git a/Game/ClientShellDLL/ClientShellShared/LineSystemFX.cpp b/Game/ClientShellDLL/ClientShellShared/LineSystemFX.cpp
+index ba0cdf0..0462702 100644
+--- a/Game/ClientShellDLL/ClientShellShared/LineSystemFX.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/LineSystemFX.cpp
+@@ -253,6 +253,15 @@ LTBOOL CLineSystemFX::Update()
+     nToAdd = LTMIN(nToAdd, (int)(MAX_LINES_PER_SECOND * fTimeDelta));
+ 
+ 
++	// If not even one is due yet, starting over from here would never add any at a high frame
++	// rate, so let the time add up...
++
++	if (nToAdd < 1 && m_cs.fBurstWait <= 0.001f)
++	{
++        return LTTRUE;
++	}
++
++
+ 	// Add new lines...
+ 
+ 	AddLines(nToAdd);
 diff --git a/Game/ClientShellDLL/ClientShellShared/LoadingScreen.cpp b/Game/ClientShellDLL/ClientShellShared/LoadingScreen.cpp
 index 7e31221..920b7c9 100644
 --- a/Game/ClientShellDLL/ClientShellShared/LoadingScreen.cpp
@@ -1254,6 +1586,122 @@ index f853a7c..9adea9f 100644
  		eInput = CLTGUIEditCtrl::kInputAll;
  	};
  
+diff --git a/Game/ClientShellDLL/ClientShellShared/NodeController.cpp b/Game/ClientShellDLL/ClientShellShared/NodeController.cpp
+index c0cade7..7a5dfc9 100644
+--- a/Game/ClientShellDLL/ClientShellShared/NodeController.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/NodeController.cpp
+@@ -583,6 +583,12 @@ void CNodeController::HandleNodeControlLipSync( char const* pszSoundFile, LTFLOA
+ 
+ 	int32 aiNodeControls[kMaxNodeControls];
+ 
++	if (cBones > kMaxNodeControls)
++	{
++		pStream->Release();
++		return;
++	}
++
+ 	for ( uint32 iBone = 0 ; iBone < cBones ; iBone++ )
+ 	{
+ 		char szBone[256];
+@@ -590,6 +596,13 @@ void CNodeController::HandleNodeControlLipSync( char const* pszSoundFile, LTFLOA
+ 		//read in the size of the bone
+ 		int nBoneSize = 0;
+ 		pStream->Read(&nBoneSize, sizeof(nBoneSize));
++		if (nBoneSize < 0 || nBoneSize >= sizeof(szBone))
++		{
++			// The file is damaged, play the sound without moving the lips
++			CleanUpLipSyncNodeControls();
++			pStream->Release();
++			return;
++		}
+ 
+ 		//now read in the bone name
+ 		pStream->Read(szBone, nBoneSize);
+@@ -632,6 +645,15 @@ void CNodeController::HandleNodeControlLipSync( char const* pszSoundFile, LTFLOA
+ 		{
+ 			pStream->Read(m_aNodeControls[aiNodeControls[iBone]].aKeyframes, sizeof(NCKEYFRAME) * cKeyframes);
+ 		}
++		else
++		{
++			// Step over them, or the bones after this one get the wrong keyframes
++			NCKEYFRAME cSkip;
++			for ( uint32 iKeyframe = 0 ; iKeyframe < cKeyframes ; iKeyframe++ )
++			{
++				pStream->Read(&cSkip, sizeof(cSkip));
++			}
++		}
+ 	}
+ 
+ 	pStream->Release();
+diff --git a/Game/ClientShellDLL/ClientShellShared/ParticleSystemFX.cpp b/Game/ClientShellDLL/ClientShellShared/ParticleSystemFX.cpp
+index 5f54931..8a80b03 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ParticleSystemFX.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ParticleSystemFX.cpp
+@@ -237,13 +237,21 @@ LTBOOL CParticleSystemFX::Update()
+ 	int nToAdd = (int) floor(m_cs.fParticlesPerSecond * fTimeDelta);
+     nToAdd = LTMIN(nToAdd, (int)(MAX_PARTICLES_PER_SECOND * fTimeDelta));
+ 
+-	nToAdd = GetNumParticles(nToAdd);
++	// If not even one is due yet, starting over from here would never add any at a high frame
++	// rate, so let the time add up...
+ 
+-	m_pClientDE->AddParticles(m_hObject, nToAdd,
+-		&m_vMinOffset, &m_vMaxOffset,			// Position offset
+-		&(m_cs.vMinVel), &(m_cs.vMaxVel),		// Velocity
+-		&(m_cs.vColor1), &(m_cs.vColor2),		// Color
+-		m_cs.fParticleLifetime, m_cs.fParticleLifetime);
++	bool bWait = (nToAdd < 1 && m_cs.fBurstWait <= 0.001f);
++
++	if (!bWait)
++	{
++		nToAdd = GetNumParticles(nToAdd);
++
++		m_pClientDE->AddParticles(m_hObject, nToAdd,
++			&m_vMinOffset, &m_vMaxOffset,			// Position offset
++			&(m_cs.vMinVel), &(m_cs.vMaxVel),		// Velocity
++			&(m_cs.vColor1), &(m_cs.vColor2),		// Color
++			m_cs.fParticleLifetime, m_cs.fParticleLifetime);
++	}
+ 
+ 
+ 	// Determine when next update should occur...
+@@ -268,7 +276,10 @@ LTBOOL CParticleSystemFX::Update()
+ 		g_pLTClient->SetObjectRotation(m_hObject, &rRot);
+ 	}
+ 
+-	m_fLastTime = fTime;
++	if (!bWait)
++	{
++		m_fLastTime = fTime;
++	}
+ 
+     return LTTRUE;
+ }
+diff --git a/Game/ClientShellDLL/ClientShellShared/PlayerMgr.cpp b/Game/ClientShellDLL/ClientShellShared/PlayerMgr.cpp
+index 7561157..0f0670c 100644
+--- a/Game/ClientShellDLL/ClientShellShared/PlayerMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/PlayerMgr.cpp
+@@ -3521,7 +3521,7 @@ void CPlayerMgr::UpdateCameraPosition()
+ 
+ 			if( (dwCurTime > 0) && (dwCurTime < dwPrevTime) )
+ 			{
+-				uint32 dwFrameTime = (uint32)(10000.0f * g_pGameClientShell->GetFrameTime());
++				uint32 dwFrameTime = (uint32)(1000.0f * g_pGameClientShell->GetFrameTime());
+ 				g_pModelLT->SetCurAnimTime( hPlayer, MAIN_TRACKER, dwPrevTime + dwFrameTime );
+ 			}
+ 			dwPrevTime = dwCurTime;
+@@ -3531,7 +3531,10 @@ void CPlayerMgr::UpdateCameraPosition()
+ 
+ 			if( m_bLerpAttachedCamera )
+ 			{
+-				m_rRotation.Slerp( m_rRotation, rHeadRot, g_vtAttachedCamInterpolationRate.GetFloat( 0.1f ) );
++				// The rate is for one frame at 60 frames a second
++				float fRate = LTCLAMP( g_vtAttachedCamInterpolationRate.GetFloat( 0.1f ), 0.0f, 1.0f );
++				float fFrames = LTMIN( 1.0f, g_pGameClientShell->GetFrameTime() * 60.0f );
++				m_rRotation.Slerp( m_rRotation, rHeadRot, 1.0f - powf( 1.0f - fRate, fFrames ) );
+ 			}
+ 			else
+ 			{
 diff --git a/Game/ClientShellDLL/ClientShellShared/PopupText.cpp b/Game/ClientShellDLL/ClientShellShared/PopupText.cpp
 index 5d5ff95..73e8450 100644
 --- a/Game/ClientShellDLL/ClientShellShared/PopupText.cpp
@@ -1460,6 +1908,19 @@ index 6887f18..01ee3ef 100644
  	void		LoadMultiplayer();
  	void		LoadGameOptions();
  	void		LoadExperimentalGameOptions();
+diff --git a/Game/ClientShellDLL/ClientShellShared/SDLDInput8Conversion.h b/Game/ClientShellDLL/ClientShellShared/SDLDInput8Conversion.h
+index ef85585..33c147a 100644
+--- a/Game/ClientShellDLL/ClientShellShared/SDLDInput8Conversion.h
++++ b/Game/ClientShellDLL/ClientShellShared/SDLDInput8Conversion.h
+@@ -10,6 +10,8 @@ const std::map <DInputKey, int> g_mSDLMouseToDInputMouse = {
+ 	{ SDL_BUTTON_LEFT	 , 3  },
+ 	{ SDL_BUTTON_RIGHT	 , 4  },
+ 	{ SDL_BUTTON_MIDDLE	 , 5  },
++	{ SDL_BUTTON_X1	 , 6  },
++	{ SDL_BUTTON_X2	 , 7  },
+ };
+ 
+ // Jake: Man this sucks, but we need a fast way to convert DirectInput keys to SDL2 Scancodes
 diff --git a/Game/ClientShellDLL/ClientShellShared/ScreenPostload.cpp b/Game/ClientShellDLL/ClientShellShared/ScreenPostload.cpp
 index caa7d11..354b445 100644
 --- a/Game/ClientShellDLL/ClientShellShared/ScreenPostload.cpp
@@ -2637,6 +3098,20 @@ index 0000000..0a0f786
 +}
 +
 +#endif
+diff --git a/Game/ClientShellDLL/ClientShellShared/client_physics.cpp b/Game/ClientShellDLL/ClientShellShared/client_physics.cpp
+index 6a124c7..b55ce08 100644
+--- a/Game/ClientShellDLL/ClientShellShared/client_physics.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/client_physics.cpp
+@@ -189,6 +189,9 @@ LTBOOL BounceMovingObject(PhysicsState *pUserState, MovingObject *pObject,
+ 
+ 		fDelta = fDelta > 0.5f ? 0.1f : (fDelta < 0.001f ? 0.001f : fDelta);
+ 
++		// At a high frame rate this would stop debris that is still moving fast.
++		fDelta = LTMAX(fDelta, 1.0f / 60.0f);
++
+         LTFLOAT fMaxMag = ((c_fMinPixels*c_fMinPixels)/fDelta);
+ 
+ 		bBounceOnGround = (pInfo->m_Plane.m_Normal.y > 0.6f);
 diff --git a/Game/ClientShellDLL/TO2/GlobalsInit.cpp b/Game/ClientShellDLL/TO2/GlobalsInit.cpp
 index e4f3b6c..865ed9e 100644
 --- a/Game/ClientShellDLL/TO2/GlobalsInit.cpp
@@ -2898,7 +3373,7 @@ index f7057fd..7b7487a 100644
  
  
 diff --git a/Game/ClientShellDLL/TO2/ScreenConfigure.cpp b/Game/ClientShellDLL/TO2/ScreenConfigure.cpp
-index ec3a3f3..2f9a203 100644
+index ec3a3f3..b1d110a 100644
 --- a/Game/ClientShellDLL/TO2/ScreenConfigure.cpp
 +++ b/Game/ClientShellDLL/TO2/ScreenConfigure.cpp
 @@ -1,4 +1,4 @@
@@ -3012,7 +3487,18 @@ index ec3a3f3..2f9a203 100644
  
  			if (stricmp("#U",pData->strRealName[1]) == 0)
  				strcat(strControls,szWheelUp);
-@@ -370,16 +394,17 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
+@@ -355,6 +379,10 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
+ 				strcat(strControls,LoadTempString(IDS_MOUSE_RIGHTBUTTON));
+ 			else if (stricmp("##5",pData->strRealName[1]) == 0)
+ 				strcat(strControls,LoadTempString(IDS_MOUSE_MIDDLEBUTTON));
++			else if (stricmp("##6",pData->strRealName[1]) == 0)
++				strcat(strControls,u8"鼠标侧键 1");
++			else if (stricmp("##7",pData->strRealName[1]) == 0)
++				strcat(strControls,u8"鼠标侧键 2");
+ 			else
+ 			{
+ 				strcat(strControls,strDeviceNiceName[1]);
+@@ -370,16 +398,17 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
  		if (strlen(pData->strTriggerName[2]) != 0 )
  		{
  			if (numControls) {
@@ -3032,7 +3518,7 @@ index ec3a3f3..2f9a203 100644
  
  			strcat( strControls, szDeviceObjectName );
  
-@@ -398,7 +423,7 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
+@@ -398,7 +427,7 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
  	// If the key is unassigned, then just set the text to the unassigned message
  	if (strlen(strControls) == 0 )
  	{
@@ -3041,6 +3527,51 @@ index ec3a3f3..2f9a203 100644
  		FormatString(IDS_CONTROL_UNASSIGNED,szTmp,sizeof(szTmp));
  		pCol->SetString(SCREEN_COLUMN_KEY, szTmp);
  	}
+@@ -435,8 +464,18 @@ void CScreenConfigure::UnBind( uint32 nObjectId, char const* pszControlName, uin
+ 	int dev = 0;
+ 	while (dev < 3 && devices[dev] != deviceType)
+ 		++dev;
++	if (dev >= 3)
++		return;
++
++	// The name can be the one we are about to clear
++	char szControlName[64] = "";
++	if (pszControlName)
++	{
++		if (!pszControlName[0])
++			return;
++		SAFE_STRCPY(szControlName, pszControlName);
++	}
+ 
+-	char szTmp[16] ="";
+ 	for (int i = 0; i < g_kNumCommands; i++)
+ 	{
+ 		CBindingData *pData = m_pProfile->FindBinding(i);
+@@ -449,7 +488,7 @@ void CScreenConfigure::UnBind( uint32 nObjectId, char const* pszControlName, uin
+ 		}
+ 		else
+ 		{
+-			if( stricmp( pData->strRealName[dev], pszControlName ))
++			if( stricmp( pData->strRealName[dev], szControlName ))
+ 				continue;
+ 		}
+ 
+@@ -506,12 +545,12 @@ LTBOOL CScreenConfigure::HandleKeyDown(int key, int rep)
+ 				CBindingData* pData = m_pProfile->FindBinding(nCommand);
+ 
+ 				UnBind( pData->nDeviceObjectId[0], NULL, DEVICETYPE_KEYBOARD);
+-				UnBind( 0, pData->strTriggerName[1], DEVICETYPE_MOUSE);
++				UnBind( 0, pData->strRealName[1], DEVICETYPE_MOUSE);
+ 
+ 				if (g_pGameClientShell->HasGamepad())
+-					UnBind( 0, pData->strTriggerName[2], DEVICETYPE_GAMEPAD);
++					UnBind( 0, pData->strRealName[2], DEVICETYPE_GAMEPAD);
+ 				else if (g_pGameClientShell->HasJoystick())
+-					UnBind(0, pData->strTriggerName[2], DEVICETYPE_JOYSTICK);
++					UnBind(0, pData->strRealName[2], DEVICETYPE_JOYSTICK);
+ 				else
+ 					UnBind(0, pData->strTriggerName[2], DEVICETYPE_UNKNOWN);
+ 
 diff --git a/Game/ClientShellDLL/TO2/ScreenDisplay.cpp b/Game/ClientShellDLL/TO2/ScreenDisplay.cpp
 index ff13d8a..6da848e 100644
 --- a/Game/ClientShellDLL/TO2/ScreenDisplay.cpp
@@ -3172,7 +3703,7 @@ index 1ad9b3e..f480226 100644
  
  	CWinUtil::WinWritePrivateProfileString( "MissionList", "LoopMissions", "0", fn.c_str());
 diff --git a/Game/ClientShellDLL/TO2/ScreenJoin.cpp b/Game/ClientShellDLL/TO2/ScreenJoin.cpp
-index 1684837..79de12d 100644
+index 1684837..f02aceb 100644
 --- a/Game/ClientShellDLL/TO2/ScreenJoin.cpp
 +++ b/Game/ClientShellDLL/TO2/ScreenJoin.cpp
 @@ -277,7 +277,7 @@ LTBOOL CScreenJoin::Build()
@@ -3202,6 +3733,15 @@ index 1684837..79de12d 100644
  
  		memset(aTempBuffer, 0, sizeof(aTempBuffer));
  
+@@ -794,7 +794,7 @@ void CScreenJoin::DisplayCurServerList()
+ 		// Add the server
+ 		uint16 nCtrlIndex = m_pServerListCtrl->AddControl(pCtrl);
+ 
+-		if (i = m_nSelectedServer)
++		if (i == m_nSelectedServer)
+ 		{
+ 			nSelected = nCtrlIndex;
+ 		}
 @@ -1015,7 +1015,7 @@ bool CScreenJoin::ChangeState(EState eNewState)
  
  void CScreenJoin::Update()
@@ -3211,7 +3751,31 @@ index 1684837..79de12d 100644
  
  	FormatString(IDS_STATUS_STRING,aTempBuffer,sizeof(aTempBuffer),g_pClientMultiplayerMgr->GetServerDir()->GetCurStatusString());
  	m_pStatusCtrl->SetString(aTempBuffer);
-@@ -1467,7 +1467,7 @@ void CScreenJoin::Escape()
+@@ -1188,9 +1188,8 @@ void CScreenJoin::Update_State_Startup()
+ 		{
+ 			IServerDirectory::ERequest eErrorRequest = pServerDir->GetLastErrorRequest();
+ 
+-			// Whoops, something went wrong.
+-			// Drop out of this screen with an error
+-			// NYI
++			// The status line shows the error.  Let the player try again, this used to wait forever.
++			ChangeState(eState_Waiting);
+ 			break;
+ 		}
+ 		default :
+@@ -1219,9 +1218,8 @@ void CScreenJoin::Update_State_UpdateDir()
+ 		}
+ 		case IServerDirectory::eStatus_Error : 
+ {
+-			// Whoops, something went wrong.
+-			// Drop out of this screen with an error
+-			// NYI
++			// The status line shows the error.  Let the player try again, this used to wait forever.
++			ChangeState(eState_Waiting);
+ 			break;
+ 		}
+ 		default :
+@@ -1467,7 +1465,7 @@ void CScreenJoin::Escape()
  
  void CScreenJoin::ReadDMDetails(std::string& sOptions,CLTMsgRef_Read& cRead)
  {
@@ -3220,7 +3784,7 @@ index 1684837..79de12d 100644
  	bool bSkills = cRead->Readbool();
  /*
  	sprintf(aStringBuffer,"%s: ",LoadTempString(IDS_USE_SKILLS));
-@@ -1529,7 +1529,7 @@ void CScreenJoin::ReadDMDetails(std::string& sOptions,CLTMsgRef_Read& cRead)
+@@ -1529,7 +1527,7 @@ void CScreenJoin::ReadDMDetails(std::string& sOptions,CLTMsgRef_Read& cRead)
  
  void CScreenJoin::ReadCoopDetails(std::string& sOptions,CLTMsgRef_Read& cRead)
  {
@@ -3243,10 +3807,97 @@ index d394db0..281588a 100644
  	FormatString(IDS_PORT,szTmp,sizeof(szTmp));
  	m_pPort->AddColumn(szTmp, kColumnWidth);
 diff --git a/Game/ClientShellDLL/TO2/ScreenJukebox.cpp b/Game/ClientShellDLL/TO2/ScreenJukebox.cpp
-index 31c2dce..a688b81 100644
+index 31c2dce..d7dcaca 100644
 --- a/Game/ClientShellDLL/TO2/ScreenJukebox.cpp
 +++ b/Game/ClientShellDLL/TO2/ScreenJukebox.cpp
-@@ -318,8 +318,5 @@ void CScreenJukebox::UpdateHelpText()
+@@ -88,8 +88,7 @@ LTBOOL CScreenJukebox::Build()
+ 		// Let's start off a map, 
+ 		// because everything here is pretty static we can safely assume the position in the vector relates to the theme id.
+ 		// Sorry for anyone who has to change this...(But also like why?)
+-		std::map<std::string, JukeboxData> SongMap;
+-		m_Songs.push_back(SongMap);
++		m_Songs.push_back(std::vector<JukeboxData>());
+ 	}
+ 
+ 	int nSongCount = g_pJukeboxButeMgr->GetNumSongs();
+@@ -109,13 +108,19 @@ LTBOOL CScreenJukebox::Build()
+ 			continue;
+ 		}
+ 
++		if (nThemeID < 0 || nThemeID >= m_Songs.size())
++		{
++			continue;
++		}
++
+ 		JukeboxData data;
++		data.sName = szName;
+ 		data.nIndex = i;
+ 		data.nIntensity = nIntensityLevel;
+ 		data.bIsMP3 = bIsMP3;
+ 
+ 		// Insert the song into its proper theme map.
+-		m_Songs[nThemeID].insert(std::pair<std::string, JukeboxData>(szName, data));
++		m_Songs[nThemeID].push_back(data);
+ 	}
+ 
+ 	// Create our beautiful frame
+@@ -167,11 +172,14 @@ uint32 CScreenJukebox::OnCommand(uint32 dwCommand, uint32 dwParam1, uint32 dwPar
+ 		UpdateData(LTTRUE);
+ 		
+ 		auto pCtrl = (CLTGUITextCtrl*)m_pSongListCtrl->GetSelectedControl();
+-		std::string key = pCtrl->GetString()->GetText();
++		if (!pCtrl || !m_CurrentSongList || pCtrl->GetParam1() >= m_CurrentSongList->size())
++		{
++			return 1;
++		}
+ 
+-		m_sCurrentSong = key;
++		const auto& data = (*m_CurrentSongList)[pCtrl->GetParam1()];
+ 
+-		const auto& data = (*m_CurrentSongList).at(key);
++		m_sCurrentSong = data.sName;
+ 
+ 		if (m_hSoundHandle)
+ 		{
+@@ -217,6 +225,13 @@ void CScreenJukebox::OnFocus(LTBOOL bFocus)
+ 	// Leave
+ 	UpdateData(LTTRUE);
+ 
++	// The theme songs aren't played by the music manager, and would go on forever
++	if (m_hSoundHandle)
++	{
++		g_pLTClient->SoundMgr()->KillSound(m_hSoundHandle);
++		m_hSoundHandle = nullptr;
++	}
++
+ 	// Restore the music that was playing before they entered this menu.
+ 	g_pGameClientShell->GetMusic()->RestoreMusicState(m_PreviousMusicState);
+ 	// Restore the intensity!
+@@ -279,20 +294,14 @@ LTBOOL CScreenJukebox::PlayScore(int scoreId)
+ 
+ 	// Update the song list based on the newly selected theme!
+ 	m_pSongListCtrl->RemoveAll();
+-	std::map<std::string, JukeboxData>::iterator it = (*m_CurrentSongList).begin();
+-	while (it != (*m_CurrentSongList).end()) {
++	for (int i = 0; i < m_CurrentSongList->size(); i++) {
+ 
+ 		// Add the string to the control
+-		HSTRING hTemp = g_pLTClient->CreateString((char*)it->first.c_str());
+-
+-		CLTGUITextCtrl* pCtrl = CreateTextItem((char*)(LPCTSTR)(it->first.c_str()), PLAY_SONG, 0);
++		CLTGUITextCtrl* pCtrl = CreateTextItem((char*)(*m_CurrentSongList)[i].sName.c_str(), PLAY_SONG, 0);
+ 		pCtrl->SetFixedWidth(m_nWidth);
++		pCtrl->SetParam1(i);
+ 
+ 		m_pSongListCtrl->AddControl(pCtrl);
+-
+-		// Free the strings
+-		g_pLTClient->FreeString(hTemp);
+-		it++;
+ 	}
+ 
+ 	// Display the frame and list controls.
+@@ -318,8 +327,5 @@ void CScreenJukebox::UpdateHelpText()
  	m_dwCurrHelpID = 1;
  
  	// Build out string
@@ -3256,6 +3907,33 @@ index 31c2dce..a688b81 100644
 -	g_pLTClient->FreeString(hHelpTxt);
 +	s_pHelpStr->SetText(FormatTempString(IDS_JUKEBOX_NOW_PLAYING, m_sCurrentSong.c_str()));
  }
+diff --git a/Game/ClientShellDLL/TO2/ScreenJukebox.h b/Game/ClientShellDLL/TO2/ScreenJukebox.h
+index c3e8c17..1740860 100644
+--- a/Game/ClientShellDLL/TO2/ScreenJukebox.h
++++ b/Game/ClientShellDLL/TO2/ScreenJukebox.h
+@@ -8,6 +8,7 @@
+ 
+ struct JukeboxData
+ {
++	std::string sName;
+ 	int nIndex;
+ 	int nIntensity;
+ 	bool bIsMP3;
+@@ -41,11 +42,12 @@ protected:
+ 	int m_nWidth;
+ 
+ 	std::string m_sCurrentSong;
+-	std::map<std::string, JukeboxData>* m_CurrentSongList;
++	std::vector<JukeboxData>* m_CurrentSongList;
+ 
+ 	std::vector<int> m_ThemeIDsToSkip;
+ 
+-	std::vector< std::map<std::string, JukeboxData> > m_Songs;
++	// In the order of the attribute file.  Sorted by name, songs with the same name got lost.
++	std::vector< std::vector<JukeboxData> > m_Songs;
+ 
+ private:
+ 
 diff --git a/Game/ClientShellDLL/TO2/ScreenLoad.cpp b/Game/ClientShellDLL/TO2/ScreenLoad.cpp
 index d73bfd4..bf89c6b 100644
 --- a/Game/ClientShellDLL/TO2/ScreenLoad.cpp
@@ -3897,11 +4575,187 @@ index d3b03ce..b3f54cb 100644
  		return;
  
  
+diff --git a/Game/ObjectDLL/ObjectShared/AI.cpp b/Game/ObjectDLL/ObjectShared/AI.cpp
+index e7fb6fa..644c5d5 100644
+--- a/Game/ObjectDLL/ObjectShared/AI.cpp
++++ b/Game/ObjectDLL/ObjectShared/AI.cpp
+@@ -680,6 +680,8 @@ CAI::CAI() : CCharacter()
+ 	m_hHintAnim = INVALID_MODEL_ANIM;
+ 	m_bUseMovementEncoding = LTFALSE;
+ 	m_bTimeToUpdate = LTFALSE;
++	m_fLastUpdateTime = 0.0f;
++	m_fUpdateFrameTime = 0.0f;
+ 
+ 	m_pAIMovement = debug_new( CAIMovement );
+ 
+@@ -888,6 +890,32 @@ CAI::~CAI()
+ 
+ }
+ 
++// Characters are updated at most every c_fUpdateDelta, but everything they do advances by the
++// time of one frame.  Above 100 frames a second they skip frames, and moved, turned and timed
++// everything too slowly.  This gives them the time since their own last update.
++class CUpdateFrameTime
++{
++	public :
++
++		CUpdateFrameTime(LTFLOAT fFrameTime) : m_fOld(g_pGameServerShell->SetFrameTime(fFrameTime)) {}
++		~CUpdateFrameTime() { g_pGameServerShell->SetFrameTime(m_fOld); }
++
++	private :
++
++		LTFLOAT	m_fOld;
++};
++
++static LTFLOAT GetTimeSinceUpdate(LTFLOAT& fLastUpdateTime)
++{
++	LTFLOAT fFrameTime = g_pGameServerShell->GetFrameTime();
++	LTFLOAT fTime = g_pLTServer->GetTime();
++	LTFLOAT fElapsed = LTMIN(fTime - fLastUpdateTime, 0.03f);
++	fLastUpdateTime = fTime;
++
++	// Ignore the small differences between the two clocks if no frame was skipped.
++	return (fFrameTime > 0.0f && fElapsed > fFrameTime * 1.5f) ? fElapsed : fFrameTime;
++}
++
+ // ----------------------------------------------------------------------- //
+ //
+ //	ROUTINE:	CAI::EngineMessageFn
+@@ -921,11 +949,14 @@ uint32 CAI::EngineMessageFn(uint32 messageID, void *pData, LTFLOAT fData)
+ 
+ 			if( !m_bUseMovementEncoding )
+ 			{
++				CUpdateFrameTime cFrameTime(GetTimeSinceUpdate(m_fLastUpdateTime));
+ 				PreUpdate();
+ 				Update();
+ 			}
+ 			else if( !m_bTimeToUpdate )
+ 			{
++				m_fUpdateFrameTime = GetTimeSinceUpdate(m_fLastUpdateTime);
++				CUpdateFrameTime cFrameTime(m_fUpdateFrameTime);
+ 				PreUpdate();
+ 				m_bTimeToUpdate = LTTRUE;
+ 			} 		
+@@ -1068,6 +1099,7 @@ uint32 CAI::EngineMessageFn(uint32 messageID, void *pData, LTFLOAT fData)
+ 
+ 			if( m_bTimeToUpdate )
+ 			{
++				CUpdateFrameTime cFrameTime(LTMAX(m_fUpdateFrameTime, g_pGameServerShell->GetFrameTime()));
+ 				Update();
+ 				m_bTimeToUpdate = LTFALSE;
+ 			}
+diff --git a/Game/ObjectDLL/ObjectShared/AI.h b/Game/ObjectDLL/ObjectShared/AI.h
+index 6f5bf4e..214ae0f 100644
+--- a/Game/ObjectDLL/ObjectShared/AI.h
++++ b/Game/ObjectDLL/ObjectShared/AI.h
+@@ -697,6 +697,8 @@ class CAI : public CCharacter, public IAISensing
+ 		HMODELANIM	m_hHintAnim;
+ 		LTBOOL		m_bUseMovementEncoding;
+ 		LTBOOL		m_bTimeToUpdate;
++		LTFLOAT		m_fLastUpdateTime;		// Not saved
++		LTFLOAT		m_fUpdateFrameTime;		// Not saved
+ 		uint32		m_dwBaseValidVolumeTypes;
+ 		uint32		m_dwCurValidVolumeTypes;
+ 
+diff --git a/Game/ObjectDLL/ObjectShared/AIBrain.cpp b/Game/ObjectDLL/ObjectShared/AIBrain.cpp
+index 7d0cb92..124aec8 100644
+--- a/Game/ObjectDLL/ObjectShared/AIBrain.cpp
++++ b/Game/ObjectDLL/ObjectShared/AIBrain.cpp
+@@ -158,6 +158,11 @@ void CAIBrain::GetDodgeStatus(DodgeStatus* peDodgeStatus, Direction* peDirection
+ 					*peDodgeStatus = m_eDodgeStatusLast = eDodgeStatusVector;
+ 					return;
+ 				}
++				else
++				{
++					*peDodgeAction = eDodgeActionShuffle;
++					fCheckDistance = m_pBrain->fDodgeVectorShuffleDist;
++				}
+ 
+ 				// Do not roll if there are too many crouchers, and roll will
+ 				// result in a crouch.  Only crouch if allowed to by brain and weapon type.
+diff --git a/Game/ObjectDLL/ObjectShared/Attachments.cpp b/Game/ObjectDLL/ObjectShared/Attachments.cpp
+index 1ecceaa..6f17289 100644
+--- a/Game/ObjectDLL/ObjectShared/Attachments.cpp
++++ b/Game/ObjectDLL/ObjectShared/Attachments.cpp
+@@ -683,7 +683,7 @@ void CAttachments::CreatePropAttachment(CAttachmentPosition *pAttachmentPosition
+ 		char szSkinName[80];
+ 		g_pLTServer->GetModelFilenames(m_hObject, szModelName, ARRAY_LEN(szModelName), szSkinName, ARRAY_LEN(szSkinName));
+ 		sprintf( szError, "CAttachments::Attach: unable to create socket: %s on model: %s", pAttachmentPosition->GetName(), szModelName );
+-		g_pLTServer->CPrint( szError );
++		g_pLTServer->CPrint( "%s", szError );
+ 		UBER_ASSERT( 0, szError );
+ 	}
+ 
+diff --git a/Game/ObjectDLL/ObjectShared/Body.cpp b/Game/ObjectDLL/ObjectShared/Body.cpp
+index 36518c4..73bf23a 100644
+--- a/Game/ObjectDLL/ObjectShared/Body.cpp
++++ b/Game/ObjectDLL/ObjectShared/Body.cpp
+@@ -1158,6 +1158,7 @@ void Body::FaceDir(const LTVector& vTargetDir)
+     if (!g_pLTServer || !m_hObject) return;
+ 
+ 	LTVector vDir = vTargetDir;
++	vDir.y = 0.0f; // Don't look up/down
+ 
+ 	if ( vDir.MagSqr() == 0.0f )
+ 	{
+@@ -1190,6 +1191,7 @@ void Body::FacePos(const LTVector& vTargetPos)
+ 
+ 	LTVector vDir;
+ 	VEC_SUB(vDir, vTargetPos, vPos);
++	vDir.y = 0.0f; // Don't look up/down
+ 
+ 	if ( vDir.MagSqr() == 0.0f )
+ 	{
+diff --git a/Game/ObjectDLL/ObjectShared/BodyState.cpp b/Game/ObjectDLL/ObjectShared/BodyState.cpp
+index c77882b..2f25365 100644
+--- a/Game/ObjectDLL/ObjectShared/BodyState.cpp
++++ b/Game/ObjectDLL/ObjectShared/BodyState.cpp
+@@ -29,6 +29,13 @@ extern CVarTrack g_BodyStateTimeout;
+ extern CVarTrack g_vtBodyExplosionVelMultiplier;
+ extern float g_kfDefaultBodyExplosionVelocity;
+ 
++// Bodies are updated ten times a second, but the speeds they fall down stairs and sink with
++// are multiplied by the time of one frame.  Don't let them get slower above 60 frames a second.
++static LTFLOAT GetBodyMoveTime()
++{
++	return LTMAX(g_pGameServerShell->GetFrameTime(), 1.0f / 60.0f);
++}
++
+ DEFINE_AI_FACTORY_CLASS_SPECIFIC(State, CBodyStateNormal, kState_BodyNormal);
+ DEFINE_AI_FACTORY_CLASS_SPECIFIC(State, CBodyStateExplode, kState_BodyExplode);
+ DEFINE_AI_FACTORY_CLASS_SPECIFIC(State, CBodyStateStairs, kState_BodyStairs);
+@@ -322,7 +329,7 @@ void CBodyStateStairs::Update()
+ 		if ( pVolume && pVolume->Inside2dLoose(vPos, 36.0f) )
+ 		{
+ 			const static LTFLOAT fStairsFallStopSpeed = g_pServerButeMgr->GetBodyStairsFallStopSpeed();
+-			LTVector vNewPos = vPos + pLastVolume->GetForward()*g_pGameServerShell->GetFrameTime()*fStairsFallStopSpeed;
++			LTVector vNewPos = vPos + pLastVolume->GetForward()*GetBodyMoveTime()*fStairsFallStopSpeed;
+ 			
+ 			g_pLTServer->MoveObject(m_pBody->m_hObject, &vNewPos);
+ 		}
+@@ -338,7 +345,7 @@ void CBodyStateStairs::Update()
+ 		if ( m_bFell )
+ 		{
+ 			const static LTFLOAT fStairsFallSpeed = g_pServerButeMgr->GetBodyStairsFallSpeed();
+-            LTVector vNewPos = vPos + pVolume->GetForward()*g_pGameServerShell->GetFrameTime()*fStairsFallSpeed;
++            LTVector vNewPos = vPos + pVolume->GetForward()*GetBodyMoveTime()*fStairsFallSpeed;
+ 
+ 			IntersectQuery IQuery;
+ 			IntersectInfo IInfo;
+@@ -886,7 +893,7 @@ void CBodyStateUnderwater::Update()
+ 
+         LTVector vPos;
+ 		g_pLTServer->GetObjectPos(m_pBody->m_hObject, &vPos);
+-        vPos += LTVector(0,-36.0f,0)*g_pGameServerShell->GetFrameTime();
++        vPos += LTVector(0,-36.0f,0)*GetBodyMoveTime();
+ 		g_pLTServer->MoveObject(m_pBody->m_hObject, &vPos);
+ 
+ 		if ( m_bStop )
 diff --git a/Game/ObjectDLL/ObjectShared/GameServerShell.cpp b/Game/ObjectDLL/ObjectShared/GameServerShell.cpp
-index 304d1a8..2847619 100644
+index 304d1a8..6af281d 100644
 --- a/Game/ObjectDLL/ObjectShared/GameServerShell.cpp
 +++ b/Game/ObjectDLL/ObjectShared/GameServerShell.cpp
-@@ -1804,7 +1804,7 @@ void CGameServerShell::HandlePlayerMessage (HCLIENT hSender, ILTMessage_Read *pM
+@@ -1804,10 +1804,10 @@ void CGameServerShell::HandlePlayerMessage (HCLIENT hSender, ILTMessage_Read *pM
  		if( !pPlayer )
  			return;
          
@@ -3909,8 +4763,12 @@ index 304d1a8..2847619 100644
 +		char szMsg[512] = {0};
  		sprintf( szMsg, "%s: %s", pPlayer->GetNetUniqueName(), szString );
      
- 		g_pLTServer->CPrint( szMsg );
-@@ -1842,14 +1842,14 @@ void CGameServerShell::HandlePlayerGhostMessage (HCLIENT hSender, ILTMessage_Rea
+-		g_pLTServer->CPrint( szMsg );
++		g_pLTServer->CPrint( "%s", szMsg );
+ 	}
+ 	uint32 clientID = g_pLTServer->GetClientID(hSender);
+ 
+@@ -1842,17 +1842,17 @@ void CGameServerShell::HandlePlayerGhostMessage (HCLIENT hSender, ILTMessage_Rea
  
  
  	// retrieve the string they sent
@@ -3926,7 +4784,245 @@ index 304d1a8..2847619 100644
 +		char szMsg[512] = {0};
  		sprintf( szMsg, "%s: %s", pPlayer->GetNetUniqueName(), szString );
          
- 		g_pLTServer->CPrint( szMsg );
+-		g_pLTServer->CPrint( szMsg );
++		g_pLTServer->CPrint( "%s", szMsg );
+ 	}
+ 	uint32 clientID = g_pLTServer->GetClientID(hSender);
+ 
+@@ -2243,20 +2243,20 @@ void CGameServerShell::HandleAddGoal(HCLIENT hSender, ILTMessage_Read *pMsg)
+ 		char szGoalType[64];
+ 		pMsg->ReadString(szGoalType, 64);
+ 
+-		char szMsg[128];
+-		sprintf(szMsg, "AddGoal %s", szGoalType);
++		std::string sMsg = "AddGoal ";
++		sMsg += szGoalType;
+ 
+ 		char szNameValuePair[64];
+ 		uint32 cNameValuePairs = pMsg->Readuint32();
+ 		for(uint32 iNameValuePair=0; iNameValuePair < cNameValuePairs; ++iNameValuePair)
+ 		{
+ 			pMsg->ReadString(szNameValuePair, 64);
+-			strcat(szMsg, " ");
+-			strcat(szMsg, szNameValuePair);
++			sMsg += " ";
++			sMsg += szNameValuePair;
+ 		}
+ 
+ 		CAI* pAI = (CAI*)g_pLTServer->HandleToObject(hAI);
+-		SendTriggerMsgToObject(pAI, hAI, LTFALSE, szMsg);
++		SendTriggerMsgToObject(pAI, hAI, LTFALSE, sMsg.c_str());
+ 	}
+ 	else {
+ 		g_pLTServer->CPrint("Could not find AI named: %s", szAIName);
+@@ -3495,8 +3495,8 @@ void CGameServerShell::Update(LTFLOAT timeElapsed)
+ #ifdef _USE_ENGINE_FRAMETIME
+ 	m_fUnrestrictedFrametime = g_pLTServer->GetFrameTime();
+ #else
+-	auto fCurrentTime = CWinUtil::GetTime();
+-	m_fUnrestrictedFrametime = fCurrentTime - m_fLastFrametime;
++	double fCurrentTime = CWinUtil::GetExactTime();
++	m_fUnrestrictedFrametime = (LTFLOAT)(fCurrentTime - m_fLastFrametime);
+ 	m_fLastFrametime = fCurrentTime;
+ 
+ 	// Server is paused, don't update our frame time!
+@@ -3506,6 +3506,11 @@ void CGameServerShell::Update(LTFLOAT timeElapsed)
+ 		m_fUnrestrictedFrametime = 0.0f;
+ 	}
+ 
++	// The first update of a level used to get all the time since the game was started, or since
++	// the last level, and everything that moves jumped ahead by it.  The engine never lets its
++	// own time advance by more than this.
++	m_fUnrestrictedFrametime = LTCLAMP(m_fUnrestrictedFrametime, 0.0f, 0.2f);
++
+ #endif
+ 
+ 	// Update the switching worlds state machine.
+diff --git a/Game/ObjectDLL/ObjectShared/GameServerShell.h b/Game/ObjectDLL/ObjectShared/GameServerShell.h
+index d5d9b66..91882ce 100644
+--- a/Game/ObjectDLL/ObjectShared/GameServerShell.h
++++ b/Game/ObjectDLL/ObjectShared/GameServerShell.h
+@@ -209,6 +209,9 @@ class CGameServerShell : public IServerShellStub
+ 
+ 		LTFLOAT GetFrameTime() { return m_fUnrestrictedFrametime; };
+ 
++		// For objects that aren't updated every frame, returns the previous value
++		LTFLOAT SetFrameTime(LTFLOAT fFrameTime) { LTFLOAT fOld = m_fUnrestrictedFrametime; m_fUnrestrictedFrametime = fFrameTime; return fOld; }
++
+ 
+ 	protected :
+ 
+@@ -475,7 +478,7 @@ class CGameServerShell : public IServerShellStub
+ 		typedef std::vector< ClientData* > ClientDataList;
+ 		ClientDataList	m_ClientDataList;
+ 
+-		LTFLOAT m_fLastFrametime;
++		double m_fLastFrametime;
+ 		LTFLOAT m_fUnrestrictedFrametime;
+ };
+ 
+diff --git a/Game/ObjectDLL/ObjectShared/KeyFramer.cpp b/Game/ObjectDLL/ObjectShared/KeyFramer.cpp
+index 402e71e..6c78da0 100644
+--- a/Game/ObjectDLL/ObjectShared/KeyFramer.cpp
++++ b/Game/ObjectDLL/ObjectShared/KeyFramer.cpp
+@@ -1567,15 +1567,32 @@ void KeyFramer::UpdateObjects(LTBOOL bInterpolate, LTBOOL bTeleport)
+ 				vTargetPos += m_vTargetOffset;
+ 
+ 				LTVector vDir = vTargetPos - vPos;
+-				vDir.Normalize();
++				if (vDir.MagSqr() > 0.0f)
++				{
++					vDir.Normalize();
+ 
+-				rRot1 = LTRotation(vDir, LTVector(0.0f, 1.0f, 0.0f));
++					rRot1 = LTRotation(vDir, LTVector(0.0f, 1.0f, 0.0f));
++				}
+ 			}
+ 			else if (m_bAlignToPath)
+ 			{
+ 				// Align the object to the path, if necessary...
+ 
+ 				LTVector vDir = vPos - vOldPos;
++
++				// Keep the direction while we aren't moving...
++				if (vDir.MagSqr() == 0.0f)
++				{
++					LTRotation rCurRot;
++					g_pLTServer->GetObjectRotation(pLink->m_hObject, &rCurRot);
++					vDir = rCurRot.Forward();
++
++					if (m_eDirection == KFD_BACKWARD)
++					{
++						vDir = -vDir;
++					}
++				}
++
+ 				vDir.Normalize();
+ 
+ 				if (m_eDirection == KFD_BACKWARD)
+diff --git a/Game/ObjectDLL/ObjectShared/MusicMgr.cpp b/Game/ObjectDLL/ObjectShared/MusicMgr.cpp
+index 59c02b9..131b86e 100644
+--- a/Game/ObjectDLL/ObjectShared/MusicMgr.cpp
++++ b/Game/ObjectDLL/ObjectShared/MusicMgr.cpp
+@@ -256,13 +256,6 @@ void CMusicMgr::Update()
+ 		return;
+ 	}
+ 
+-	// Check that function for details
+-	// But basically, we gotta wait until the time is riiiiight.
+-	if (!IsItTimeToRun())
+-	{
+-		return;
+-	}
+-
+ 	LTBOOL bChoseMood = LTFALSE;
+ 
+ 	for ( int32 iMood = kNumMoods-1 ; iMood >= 0 ; --iMood )
+@@ -289,6 +282,9 @@ void CMusicMgr::Update()
+ void CMusicMgr::DoMood(Mood eMood)
+ {
+ 	m_afMoods[eMood] = Min<LTFLOAT>(m_afMoods[eMood] + g_pGameServerShell->GetFrameTime(), s_fMax);
++
++	// Characters aren't updated every frame, so keep the mood until they had their next turn.
++	m_afMoods[eMood] = Max<LTFLOAT>(m_afMoods[eMood], 0.05f);
+ }
+ 
+ // ----------------------------------------------------------------------- //
+@@ -321,23 +317,6 @@ void CMusicMgr::DoEvent(Event eEvent)
+ 	}
+ }
+ 
+-bool CMusicMgr::IsItTimeToRun()
+-{
+-	float fCurrentTime = CWinUtil::GetTime();
+-	float fDelta = fCurrentTime - m_fLastTime;
+-
+-	// Server framerate is capped at 100fps, so uhh..
+-	// make sure we don't decrement the music timer until we've gone a full cycle.
+-	if (fDelta > g_pGameServerShell->GetMaxServerFrametime())
+-	{
+-		m_fLastTime = fCurrentTime;
+-		return true;
+-	}
+-
+-	return false;
+-
+-}
+-
+ // ----------------------------------------------------------------------- //
+ //
+ //	ROUTINE:	CMusicMgr::SetMood
+@@ -348,6 +327,15 @@ bool CMusicMgr::IsItTimeToRun()
+ 
+ bool CMusicMgr::SetMood( Mood eMood )
+ {
++	if (eMood < 0 || eMood >= kNumMoods) return false;
++
++	// This theme has no music for the mood, keep playing what we have.
++	if (m_acMoods[eMood] == 0)
++	{
++		m_eLastMood = eMood;
++		return false;
++	}
++
+ 	char szMusic[128];
+ 	uint32 iLevel = GetRandom(0, m_acMoods[eMood]-1);
+ 	sprintf(szMusic, "MUSIC I %d measure", m_aanMoods[eMood][iLevel]);
+diff --git a/Game/ObjectDLL/ObjectShared/MusicMgr.h b/Game/ObjectDLL/ObjectShared/MusicMgr.h
+index f31172d..3dd2f6e 100644
+--- a/Game/ObjectDLL/ObjectShared/MusicMgr.h
++++ b/Game/ObjectDLL/ObjectShared/MusicMgr.h
+@@ -85,7 +85,6 @@ class CMusicMgr
+ 		void Enable() { m_bEnabled = LTTRUE; }
+ 		void Disable() { m_bEnabled = LTFALSE; }
+ 
+-		bool IsItTimeToRun();
+ 		
+ 	protected :
+ 
+diff --git a/Game/ObjectDLL/ObjectShared/PlayerObj.cpp b/Game/ObjectDLL/ObjectShared/PlayerObj.cpp
+index e86029e..9915b88 100644
+--- a/Game/ObjectDLL/ObjectShared/PlayerObj.cpp
++++ b/Game/ObjectDLL/ObjectShared/PlayerObj.cpp
+@@ -1364,10 +1364,15 @@ bool CPlayerObj::OnTrigger(HOBJECT hSender, const CParsedMsg &cMsg)
+ 					vTargetPos.y = vPos.y; // Don't look up/down.
+ 
+ 					VEC_SUB(vDir, vTargetPos, vPos);
+-					VEC_NORM(vDir);
+ 
+-                    LTRotation rRot(vDir, LTVector(0.0f, 1.0f, 0.0f));
+-					g_pLTServer->SetObjectRotation(m_hObject, &rRot);
++					// There is no direction to an object straight above or below us...
++					if (vDir.MagSqr() > 0.0f)
++					{
++						VEC_NORM(vDir);
++
++						LTRotation rRot(vDir, LTVector(0.0f, 1.0f, 0.0f));
++						g_pLTServer->SetObjectRotation(m_hObject, &rRot);
++					}
+ 				}
+ 			}
+ 		}
+@@ -8670,7 +8675,18 @@ void CPlayerObj::GenerateUniqueName( char const* pszNameBase, char* pszUniqueNam
+ 		int nCount = 0;
+ 		while( 1 )
+ 		{
+-			sUniqueName.Format( "%s%d", pszNameBase, nCount );
++			// Shorten the name if the number wouldn't fit, or this would never find a free one.
++			char szNumber[16];
++			sprintf( szNumber, "%d", nCount );
++			int nBaseLen = LTMIN(( int )strlen( pszNameBase ), nUniqueNameSize - 1 - ( int )strlen( szNumber ));
++			nBaseLen = LTMAX( nBaseLen, 0 );
++
++			// Don't cut a character in half
++			while( nBaseLen > 0 && ( pszNameBase[nBaseLen] & 0xC0 ) == 0x80 )
++				nBaseLen--;
++
++			sUniqueName = CString( pszNameBase ).Left( nBaseLen );
++			sUniqueName += szNumber;
+ 			if( !IsNameTaken( sUniqueName, this ))
+ 				break;
+ 
 diff --git a/Game/ServerRes/TO2/afxres.h b/Game/ServerRes/TO2/afxres.h
 new file mode 100644
 index 0000000..8c3edc9
@@ -3934,6 +5030,29 @@ index 0000000..8c3edc9
 +++ b/Game/ServerRes/TO2/afxres.h
 @@ -0,0 +1 @@
 +#include <winres.h>
+diff --git a/Game/Shared/ActivateTypeMgr.cpp b/Game/Shared/ActivateTypeMgr.cpp
+index 1840633..84f7806 100644
+--- a/Game/Shared/ActivateTypeMgr.cpp
++++ b/Game/Shared/ActivateTypeMgr.cpp
+@@ -629,7 +629,8 @@ void CActivateTypeHandler::OnLinkBroken( LTObjRefNotifier *pRef, HOBJECT hObj )
+ 				return;
+ 			}
+ 
+-			// Remove it 
++			// Remove it, but remember the object: the iterator is gone after this
++			HOBJECT hInheritedObj = (*iter);
+ 			m_lstInheritedObjs.erase( iter );
+ 
+ 			// If we can and should reset the ActivateType message on the object then do so...
+@@ -642,7 +643,7 @@ void CActivateTypeHandler::OnLinkBroken( LTObjRefNotifier *pRef, HOBJECT hObj )
+ 			cMsg.Writeuint8( ATMGR_INVALID_ID );
+ 			cMsg.Writebool( true );
+ 			cMsg.Writeuint8( ACTIVATETYPE::eOff );
+-			g_pLTServer->SetObjectSFXMessage( (*iter), cMsg.Read() );
++			g_pLTServer->SetObjectSFXMessage( hInheritedObj, cMsg.Read() );
+ 
+ 			break;
+ 		}
 diff --git a/Game/Shared/ProfileUtils.h b/Game/Shared/ProfileUtils.h
 index 51a4a38..411374f 100644
 --- a/Game/Shared/ProfileUtils.h
@@ -3947,6 +5066,23 @@ index 51a4a38..411374f 100644
  
  
  class CoopGameOptions
+diff --git a/Game/Shared/TrackedNodeControlFn.cpp b/Game/Shared/TrackedNodeControlFn.cpp
+index d693408..243826c 100644
+--- a/Game/Shared/TrackedNodeControlFn.cpp
++++ b/Game/Shared/TrackedNodeControlFn.cpp
+@@ -354,10 +354,8 @@ static LTVector FindConstrainedVector(const LTVector& vTarget, float fWidth, flo
+ 	//we now have the ellipse Y, lets find the X of the ellipse
+ 	float fXSignScale = (vTarget.x < 0.0f) ? -1.0f : 1.0f;
+ 	
+-	float ellipseOverHeight;
+-
+-	// Floor prevents floating point exceptions
+-	float fEllipseX = fXSignScale * (float)sqrt((1.0f - floor(Sqr(fEllipseY / fHeight))) * Sqr(fWidth));
++	// Rounding can take this just below zero
++	float fEllipseX = fXSignScale * (float)sqrt(LTMAX(0.0f, 1.0f - Sqr(fEllipseY / fHeight))) * fWidth;
+ 
+ 	//we now have the X and Y components of the ellipse, we can now build up our constrained
+ 	//vector with those
 diff --git a/Game/Shared/WeaponMgr.cpp b/Game/Shared/WeaponMgr.cpp
 index 2c31b00..465b1b8 100644
 --- a/Game/Shared/WeaponMgr.cpp
@@ -3978,3 +5114,565 @@ index 2c31b00..465b1b8 100644
  	LoadString(nNameId,szTmp,sizeof(szTmp));
  
  	char* pTok = strtok(szTmp,"@");
+diff --git a/Game/Shared/WinUtil.cpp b/Game/Shared/WinUtil.cpp
+index e07e9cf..25f9071 100644
+--- a/Game/Shared/WinUtil.cpp
++++ b/Game/Shared/WinUtil.cpp
+@@ -233,6 +233,11 @@ float CWinUtil::GetTime()
+ 	return (float)SDL_GetTicks() / 1000.0f;
+ }
+ 
++double CWinUtil::GetExactTime()
++{
++	return (double)SDL_GetTicks() / 1000.0;
++}
++
+ uint32 CWinUtil::GetTicks()
+ {
+ 	return SDL_GetTicks();
+diff --git a/Game/Shared/WinUtil.h b/Game/Shared/WinUtil.h
+index 65998b3..aa3b0d0 100644
+--- a/Game/Shared/WinUtil.h
++++ b/Game/Shared/WinUtil.h
+@@ -35,6 +35,7 @@ public:
+ 	static void DebugOut (char const* str);
+ 	static void DebugBreak();
+ 	static float GetTime();
++	static double GetExactTime();
+ 	static Uint32 CWinUtil::GetTicks();
+ 
+ 	static char* GetFocusWindow();
+diff --git a/libs/JServerDir/Helpers.h b/libs/JServerDir/Helpers.h
+index b1bcb8a..62e7ecf 100644
+--- a/libs/JServerDir/Helpers.h
++++ b/libs/JServerDir/Helpers.h
+@@ -67,26 +67,51 @@ std::vector<std::string> splitByCharacter(std::string input, char character)
+ }
+ 
+ //
+-// Highly specialized for server query results, will fix later
++// Splits \\key\\value\\key\\value.  The values can hold any character except the backslash,
++// server and player names often do.
+ //
+ std::map<std::string, std::string> splitResultsToMap(std::string input)
+ {
+ 	std::map<std::string, std::string> splitMap;
+-	std::string pattern = "\\\\([\\d\\w\\.\\s]*)\\\\([\\d\\w\\.\\s]*)";
+-	std::regex commandRegex(pattern);
+-	std::smatch match;
++	size_t pos = input.find('\\');
+ 
+-	std::string searchString = input;
++	while (pos != std::string::npos)
++	{
++		size_t valueStart = input.find('\\', pos + 1);
++		if (valueStart == std::string::npos)
++		{
++			break;
++		}
++
++		size_t next = input.find('\\', valueStart + 1);
++		std::string key = input.substr(pos + 1, valueStart - pos - 1);
+ 
+-	while (std::regex_search(searchString, match, commandRegex)) {
++		if (key == "final")
++		{
++			break;
++		}
+ 
+-		splitMap.insert({ match[1], match[2] });
+-		searchString = match.suffix().str();
++		splitMap.insert({ key, input.substr(valueStart + 1, next == std::string::npos ? next : next - valueStart - 1) });
++		pos = next;
+ 	}
+-	
++
+ 	return splitMap;
+ }
+ 
++//
++// These come from other computers, so anything can be missing or not a number.
++//
++std::string getMapString(const std::map<std::string, std::string>& map, const std::string& key)
++{
++	auto it = map.find(key);
++	return it == map.end() ? "" : it->second;
++}
++
++int getMapInt(const std::map<std::string, std::string>& map, const std::string& key)
++{
++	return atoi(getMapString(map, key).c_str());
++}
++
+ std::string encodeGameInfoToString(Peer* peer)
+ {
+ 	if (!peer->HasSummaryData() || !peer->HasServiceData() || !peer->HasPortData())
+diff --git a/libs/JServerDir/JServerDir.cpp b/libs/JServerDir/JServerDir.cpp
+index 11d327a..1604de2 100644
+--- a/libs/JServerDir/JServerDir.cpp
++++ b/libs/JServerDir/JServerDir.cpp
+@@ -25,6 +25,9 @@
+ ILTCommon* g_pCommonLT;
+ JServerDir* g_pJServerDir;
+ 
++// How long to wait for the answer of a game server
++#define SERVER_TIMEOUT_IN_MS 1000
++
+ //#define LOG_SERVER_MSG
+ 
+ //
+@@ -77,10 +80,12 @@ JServerDir::~JServerDir()
+ {
+ 	if (m_bIsRequestQueueRunning) {
+ 		m_bStopThread = true;
+-		Sleep(1000);
+ 
+-		// Regrettably use windows api
+-		WaitForSingleObject(m_tRequestQueue.native_handle(), INFINITE);
++		// The thread is detached and still uses this object, so let it finish what it's doing.
++		// The longest a request can take is a list that never arrives.
++		for (int i = 0; i < 1500 && m_bIsRequestQueueRunning; i++) {
++			Sleep(10);
++		}
+ 	}
+ 
+ 	g_pJServerDir = NULL;
+@@ -95,6 +100,12 @@ JServerDir::~JServerDir()
+ // successfully.
+ bool JServerDir::QueueRequest(ERequest eNewRequest)
+ {
++	// The requests below that have nothing to do shouldn't report an old error
++	if (m_iStatus.load() == eStatus_Error)
++	{
++		SwitchStatus(eStatus_Waiting);
++	}
++
+ 	// Handle skipping motd if the config requests it
+ 	if (m_MasterServerInfo.bSkipMOTD && eNewRequest == ERequest::eRequest_MOTD)
+ 	{
+@@ -307,16 +318,16 @@ const char* JServerDir::GetCurStatusString() const
+ 
+ 	switch (m_iStatus.load()) {
+ 	case IServerDirectory::eStatus_Error:
+-		return "Error";
++		return u8"出错，连不上服务器";
+ 	case IServerDirectory::eStatus_Paused:
+-		return "Paused";
++		return u8"已暂停";
+ 	case IServerDirectory::eStatus_Processing:
+-		return "Processing";
++		return u8"处理中";
+ 	case IServerDirectory::eStatus_Waiting:
+-		return "Waiting";
++		return u8"空闲";
+ 	}
+ 
+-	return "Unknown";
++	return u8"未知";
+ }
+ 
+ //////////////////////////////////////////////////////////////////////////////
+@@ -840,13 +851,16 @@ void JServerDir::SetMasterServerInfo(MasterServerInfo info)
+ 	auto result = WSAStartup(MAKEWORD(2, 2), &wsaData);
+ 	if (result != 0) {
+ 		SwitchStatus(eStatus_Error);
+-		m_pLTCSBase->CPrint("Failed to boot WSA to get ip addr, WSA Error Code [%d]\n", info.szServer, WSAGetLastError());
++		m_pLTCSBase->CPrint("Failed to boot WSA to get ip addr, WSA Error Code [%d]\n", result);
+ 		return;
+ 	}
+ 
+ 	hostent* hostname = gethostbyname(info.szServer);
+ 	m_pLTCSBase->CPrint("Looking up ip addr for [%s]\n", info.szServer);
+ 	if (!hostname) {
++		// Keep the settings, the request itself will report the error.
++		m_MasterServerInfo = info;
++		m_MasterServerInfo.szServer[0] = '\0';
+ 		SwitchStatus(eStatus_Error);
+ 		m_pLTCSBase->CPrint("Failed to find ip addr for [%s], WSA Error Code [%d]\n", info.szServer, WSAGetLastError());
+ 		WSACleanup();
+@@ -966,7 +980,12 @@ void JServerDir::QueryMasterServer()
+ 	std::string sCursor = sServerList;
+ 
+ 	while (true) {
+-		sCursor = sServerList.substr(nCurrentPosition, sCursor.size());
++		// The list can be cut short
++		if (nCurrentPosition + sizeof(ipTest) > sServerList.size()) {
++			break;
++		}
++
++		sCursor = sServerList.substr(nCurrentPosition);
+ 		nCurrentPosition += sizeof(ipTest);
+ 
+ 		if (sCursor.find("\\final\\") == 0) {
+@@ -1006,17 +1025,20 @@ void JServerDir::QueryMasterServer()
+ //
+ PeerReturnData JServerDir::QueryServer(std::string sAddress)
+ {
+-	Peer* peer = new Peer();
+-
+ 	PeerReturnData retData;
+ 	retData.pPeer = nullptr;
+ 
+ 	std::vector<std::string> addressInfo = splitByCharacter(sAddress, ':');
++	if (addressInfo.size() < 2) {
++		return retData;
++	}
++
+ 	std::string sIPAddress = addressInfo[0];
+-	unsigned short nPort = std::stoi(addressInfo[1]);
++	unsigned short nPort = (unsigned short)atoi(addressInfo[1].c_str());
++	Peer* peer = nullptr;
+ 
+ 	{
+-		UDPSocket* pSock = new UDPSocket();
++		UDPSocket* pSock = new UDPSocket(SERVER_TIMEOUT_IN_MS);
+ 		ConnectionData connectionData = { sIPAddress, nPort };
+ 
+ 		try {
+@@ -1029,7 +1051,6 @@ PeerReturnData JServerDir::QueryServer(std::string sAddress)
+ #endif
+ 		}
+ 		catch (std::exception ex) {
+-			SwitchStatus(eStatus_Error);
+ 			delete pSock;
+ 			pSock = NULL;
+ 
+@@ -1039,8 +1060,9 @@ PeerReturnData JServerDir::QueryServer(std::string sAddress)
+ 		std::string sStatus = "";
+ 		int nAttempts = 0;
+ 
+-		// Try to recieve data 10 times (with a sleep of 100ms inbetween attempts, so basically try for 1 second)
+-		while (nAttempts < 10)
++		// Ask twice, a packet can get lost.  The servers are asked one after the other, so don't
++		// let one that is gone hold up the rest of the list.
++		while (nAttempts < 2)
+ 		{
+ 
+ 			try {
+@@ -1060,8 +1082,16 @@ PeerReturnData JServerDir::QueryServer(std::string sAddress)
+ 			// This server is not responding...
+ 			// Give it some time and try again
+ 			if (sStatus.empty()) {
+-				Sleep(100);
+ 				nAttempts++;
++
++				try {
++					connectionData = { sIPAddress, nPort };
++					pSock->Query("\\status\\", connectionData);
++				}
++				catch (...)
++				{
++					// The next attempt will be empty as well
++				}
+ 				continue;
+ 			}
+ 
+@@ -1079,25 +1109,35 @@ PeerReturnData JServerDir::QueryServer(std::string sAddress)
+ 
+ 		std::map<std::string, std::string> mappy = splitResultsToMap(sStatus);
+ 
++		// Without these it isn't a server we can show
++		if (getMapString(mappy, "hostname").empty() || getMapInt(mappy, "hostport") <= 0) {
++			delete pSock;
++			pSock = NULL;
++
++			return retData;
++		}
++
++		peer = new Peer();
++
+ 		PeerInfo_Name name;
+-		name.sHostName = mappy.at("hostname");
++		name.sHostName = getMapString(mappy, "hostname");
+ 
+ 		// Retrieve the hostport (port the game's udp socket is running on) and use that for listings
+ 		std::string gameAddress = sIPAddress;
+-		std::string gamePort = mappy.at("hostport");
++		std::string gamePort = getMapString(mappy, "hostport");
+ 		gameAddress += ":" + gamePort;
+-		unsigned short gamePortInt = std::stoi(gamePort.c_str());
++		unsigned short gamePortInt = (unsigned short)atoi(gamePort.c_str());
+ 		
+ 		// Set summary data
+ 		PeerInfo_Summary summary;
+-		summary.bUsePassword = std::stoi(mappy.at("password"));
+-		summary.nCurrentPlayers = std::stoi(mappy.at("numplayers"));
+-		summary.nMaxPlayers = std::stoi(mappy.at("maxplayers"));
+-		summary.sBuild = mappy.at("gamever");
++		summary.bUsePassword = getMapInt(mappy, "password") != 0;
++		summary.nCurrentPlayers = getMapInt(mappy, "numplayers");
++		summary.nMaxPlayers = getMapInt(mappy, "maxplayers");
++		summary.sBuild = getMapString(mappy, "gamever");
+ 		summary.sModName = "";//mappy.at("gamename");
+-		summary.sWorldName = mappy.at("mapname");
++		summary.sWorldName = getMapString(mappy, "mapname");
+ 
+-		std::string gameType = mappy.at("gametype");
++		std::string gameType = getMapString(mappy, "gametype");
+ 
+ 		summary.nGameType = gameTypeStringToInt(gameType);
+ 
+@@ -1115,8 +1155,8 @@ PeerReturnData JServerDir::QueryServer(std::string sAddress)
+ 		details.fPlayerDiffFactor = 0;
+ 		details.nMPDifficulty = 0;
+ 		details.nRunSpeed = 1;
+-		details.nScoreLimit = std::stoi(mappy.at("fraglimit"));
+-		details.nTimeLimit = std::stoi(mappy.at("timelimit"));
++		details.nScoreLimit = getMapInt(mappy, "fraglimit");
++		details.nTimeLimit = getMapInt(mappy, "timelimit");
+ 
+ 		std::vector<std::string> pingList;
+ 		std::vector<std::string> playerList; 
+@@ -1139,7 +1179,7 @@ PeerReturnData JServerDir::QueryServer(std::string sAddress)
+ 			PeerInfo_PlayerDetails player;
+ 
+ 			player.sUniqueName = playerList.at(i);
+-			player.nPing = std::stoi(pingList.at(i));
++			player.nPing = i < pingList.size() ? atoi(pingList.at(i).c_str()) : 0;
+ 
+ 			details.Players.push_back(player);
+ 		}
+@@ -1184,7 +1224,8 @@ void JServerDir::PublishServer(Peer peerParam)
+ 	}
+ 	return;
+ #endif
+-	UDPSocket* uSock = new UDPSocket();
++	// This loop also has to answer, send and stop, so it can't wait long for a packet.
++	UDPSocket* uSock = new UDPSocket(5);
+ 
+ 	Peer peer = peerParam;
+ 	int nPort = peer.m_PortData.nHostPort;
+@@ -1399,7 +1440,7 @@ void JServerDir::PingPeer(Peer* peer)
+ {
+ 	std::string pingQuery = "\\echo\\hello";
+ 
+-	UDPSocket* pSock = new UDPSocket();
++	UDPSocket* pSock = new UDPSocket(SERVER_TIMEOUT_IN_MS);
+ 	ConnectionData connectionData = { peer->GetAddress(), peer->m_PortData.nQueryPort };
+ 
+ 	auto startTime = getTimestampInMs();
+@@ -1409,7 +1450,7 @@ void JServerDir::PingPeer(Peer* peer)
+ 		pSock->Query(pingQuery, connectionData);
+ 	}
+ 	catch (std::exception ex) {
+-		SwitchStatus(eStatus_Error);
++		peer->SetPing(INVALID_PING);
+ 		delete pSock;
+ 		pSock = NULL;
+ 
+@@ -1418,8 +1459,8 @@ void JServerDir::PingPeer(Peer* peer)
+ 
+ 	int iterations = 0;
+ 
+-	// Loop until we got something, or until we hit the iteration count
+-	while (iterations < INVALID_PING) {
++	// The socket waits for the answer, no need to ask it over and over
++	while (iterations < 1) {
+ 		std::string sStatus = "";
+ 		try {
+ 			sStatus = pSock->Recieve(connectionData);
+@@ -1467,8 +1508,8 @@ MOTDReturnData JServerDir::QueryMOTD()
+ {
+ #if 1
+ 	MOTDReturnData retData = {
+-		"Hello! This latest patch updates the master server.\nThanks for keeping NOLF2 alive!",
+-		"Master Server provided by OpenSpy.\n\nFor more information please visit openspy.net!"
++		u8"欢迎！服务器列表已改用 333networks。\n感谢大家让《无人永生2》一直有人玩！",
++		u8"服务器列表由 333networks 提供。\n\n详情见 333networks.com。"
+ 	};
+ 
+ 	m_bGotMOTD = true;
+@@ -1676,7 +1717,10 @@ void JServerDir::RequestQueueLoop()
+ 		}
+ 
+ 		// This may cause brief switching between processing/waiting, but it's better than waiting for the thread to timeout!
+-		SwitchStatus(eStatus_Waiting);
++		// Leave an error where it is, or nobody gets to see it.
++		if (m_iStatus.load() != eStatus_Error) {
++			SwitchStatus(eStatus_Waiting);
++		}
+ 
+ 		// We did something, neat! So update the last activity time.
+ 		m_nThreadLastActivity = getTimestamp();
+@@ -1684,8 +1728,8 @@ void JServerDir::RequestQueueLoop()
+ 
+ 	WSACleanup();
+ 
+-	// We're not running anymore.
+-	m_bIsRequestQueueRunning = false;
+-
+ 	SwitchStatus(eStatus_Waiting);
++
++	// We're not running anymore.  This has to be last, the object can be gone after it.
++	m_bIsRequestQueueRunning = false;
+ }
+diff --git a/libs/JServerDir/JServerDir.h b/libs/JServerDir/JServerDir.h
+index fbf20e8..0f6ac7f 100644
+--- a/libs/JServerDir/JServerDir.h
++++ b/libs/JServerDir/JServerDir.h
+@@ -29,7 +29,7 @@
+ 
+ // These are defaults in case the JServerInfo.txt file is missing!
+ #if 1
+-#define MASTER_SERVER "master.openspy.net"
++#define MASTER_SERVER "master.333networks.com"
+ #define MASTER_PORT_HTTP 80
+ #else
+ #define MASTER_SERVER "127.0.0.1"
+diff --git a/libs/JServerDir/TCPSocket.cpp b/libs/JServerDir/TCPSocket.cpp
+index d7ed5fc..addca78 100644
+--- a/libs/JServerDir/TCPSocket.cpp
++++ b/libs/JServerDir/TCPSocket.cpp
+@@ -28,9 +28,8 @@ void TCPSocket::SetupSocket()
+ 		throw UnknownSocketError();
+ 	}
+ 
+-	timeval timeout;
+-	timeout.tv_sec = 5;
+-	timeout.tv_usec = 0;
++	// Windows takes milliseconds here, not a timeval
++	DWORD timeout = 5000;
+ 
+ 	setsockopt(m_Socket, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout));
+ 	setsockopt(m_Socket, SOL_SOCKET, SO_SNDTIMEO, (char*)&timeout, sizeof(timeout));
+@@ -55,7 +54,7 @@ void TCPSocket::Bind(ConnectionData connectionData)
+ 
+ 	int iResult = bind(m_Socket, (SOCKADDR*)&saAddress, sizeof(saAddress));
+ 
+-	if (iResult > 0)
++	if (iResult == SOCKET_ERROR)
+ 	{
+ 		throw UnknownSocketError();
+ 	}
+@@ -75,12 +74,30 @@ void TCPSocket::Connect(ConnectionData connectionData)
+ 	saAddress.sin_addr.s_addr = iBuffer;
+ 	saAddress.sin_port = htons(connectionData.nPort);
+ 
++	// Windows tries for 20 seconds if there is no answer, so wait for the connection ourselves.
++	u_long nNonBlocking = 1;
++	ioctlsocket(m_Socket, FIONBIO, &nNonBlocking);
++
+ 	int iResult = connect(m_Socket, (SOCKADDR*)&saAddress, sizeof(saAddress));
+ 
+-	if (iResult > 0) {
+-		throw UnknownSocketError();
++	if (iResult == SOCKET_ERROR) {
++		if (WSAGetLastError() != WSAEWOULDBLOCK) {
++			throw UnknownSocketError();
++		}
++
++		fd_set connected;
++		FD_ZERO(&connected);
++		FD_SET(m_Socket, &connected);
++		timeval wait = { 5, 0 };
++
++		if (select(0, NULL, &connected, NULL, &wait) != 1) {
++			throw UnknownSocketError();
++		}
+ 	}
+ 
++	nNonBlocking = 0;
++	ioctlsocket(m_Socket, FIONBIO, &nNonBlocking);
++
+ 	m_bConnected = true;
+ 
+ 	return;
+@@ -188,6 +205,12 @@ std::string TCPSocket::Recieve(ConnectionData& connectionData)
+ 		if (found != std::string::npos) {
+ 			break;
+ 		}
++
++		// The challenge doesn't always end with final, don't wait for the timeout.
++		found = sBuffer.find("\\secure\\");
++		if (found != std::string::npos && sBuffer.size() >= found + 8 + 6) {
++			break;
++		}
+ 	}
+ 
+ 	return sBuffer;
+diff --git a/libs/JServerDir/UDPSocket.cpp b/libs/JServerDir/UDPSocket.cpp
+index dba9aa0..bce1313 100644
+--- a/libs/JServerDir/UDPSocket.cpp
++++ b/libs/JServerDir/UDPSocket.cpp
+@@ -1,8 +1,9 @@
+ #include "pch.h"
+ #include "UDPSocket.h"
+ 
+-UDPSocket::UDPSocket()
++UDPSocket::UDPSocket(int nTimeoutInMs)
+ {
++	m_nTimeoutInMs = nTimeoutInMs;
+ 	m_Socket = NULL;
+ 	SetupSocket();
+ }
+@@ -28,9 +29,8 @@ void UDPSocket::SetupSocket()
+ 		throw UnknownSocketError();
+ 	}
+ 
+-	timeval timeout;
+-	timeout.tv_sec = 5;
+-	timeout.tv_usec = 0;
++	// Windows takes milliseconds here, not a timeval
++	DWORD timeout = m_nTimeoutInMs;
+ 
+ 	setsockopt(m_Socket, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout));
+ 	setsockopt(m_Socket, SOL_SOCKET, SO_SNDTIMEO, (char*)&timeout, sizeof(timeout));
+@@ -174,6 +174,15 @@ std::string UDPSocket::Recieve(ConnectionData& connectionData)
+ 			break;
+ 		}
+ 
++		// Queries and echoes have no final, they are always a single packet.
++		if (sBuffer.find("\\status\\") == 0 || sBuffer.find("\\echo\\") == 0 || sBuffer.find("\\secure\\") != std::string::npos) {
++			break;
++		}
++
++		// The rest of an answer follows right away, so don't wait long for it.
++		DWORD timeout = m_nTimeoutInMs < 100 ? m_nTimeoutInMs : 100;
++		setsockopt(m_Socket, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(timeout));
++
+ 		//break;
+ 	}
+ 
+diff --git a/libs/JServerDir/UDPSocket.h b/libs/JServerDir/UDPSocket.h
+index bc52166..a97f46d 100644
+--- a/libs/JServerDir/UDPSocket.h
++++ b/libs/JServerDir/UDPSocket.h
+@@ -5,7 +5,7 @@ class UDPSocket :
+ {
+ public:
+ 
+-	UDPSocket();
++	UDPSocket(int nTimeoutInMs = 5000);
+ 	~UDPSocket();
+ 
+ 	virtual void SetupSocket();
+@@ -16,6 +16,7 @@ public:
+ 
+ protected:
+ 		SOCKET m_Socket;
++		int m_nTimeoutInMs;
+ 
+ };
+ 
+diff --git a/libs/MFCStub/mfcs_string.cpp b/libs/MFCStub/mfcs_string.cpp
+index dffbaa9..6855673 100644
+--- a/libs/MFCStub/mfcs_string.cpp
++++ b/libs/MFCStub/mfcs_string.cpp
+@@ -482,7 +482,7 @@ CString CString::Mid(uint32 nFirst, uint32 nCount) const
+ 		return *this;
+ 
+ 	CString dest(&(GetBuffer()[nFirst]));
+-	dest.GetBuffer(nCount + 1)[nCount] = 0;
++	dest.ReleaseBuffer(nCount);
+ 	return dest;
+ }
+ 
+@@ -499,7 +499,7 @@ CString CString::Left(uint32 nCount) const
+ 		return *this;
+ 
+ 	CString dest(GetBuffer());
+-	dest.GetBuffer(nCount + 1)[nCount] = 0;
++	dest.ReleaseBuffer(nCount);
+ 	return dest;
+ }
+ 
