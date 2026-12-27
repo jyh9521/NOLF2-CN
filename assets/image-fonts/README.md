@@ -11,7 +11,6 @@
 | `DECO.ttf` | `ZCOOLXiaoWei-Regular.ttf` | [ZCOOL XiaoWei](https://github.com/googlefonts/xiaowei) | © 2018 The ZCOOL XiaoWei Project Authors |
 | `BRUSH.ttf` | `MaShanZheng-Regular.ttf` | [Ma Shan Zheng](https://github.com/googlefonts/mashanzheng) | © 2018 The MaShanZheng Project Authors |
 | `HAND.ttf` | `ZhiMangXing-Regular.ttf` | [Zhi Mang Xing](https://github.com/googlefonts/zhimangxing) | © 2018 The ZhiMangXing Project Authors |
-| `PEN.ttf` | `LongCang-Regular.ttf` | [Long Cang](https://github.com/googlefonts/longcang) | © 2018 The LongCang Project Authors |
 | `MARKER.ttf` | `LXGWMarkerGothic-Regular.ttf` | [LXGW Marker Gothic](https://github.com/lxgw/LxgwMarkerGothic) | © 2024 The LXGW Marker Gothic Project Authors |
 | `SLANT.ttf` | `SmileySans-Oblique.ttf` | [Smiley Sans](https://github.com/atelier-anchor/smiley-sans) | © 2022–2024 atelierAnchor |
 

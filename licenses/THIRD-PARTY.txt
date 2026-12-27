@@ -14,7 +14,7 @@
     Copyright (c) 2014, The Fira Code Project Authors (https://github.com/tonsky/FiraCode)
   图片里的中文（NOLF2_CN.REZ 和 NOLF2_CN_HD.REZ）另外用到:
     ZCOOL QingKe HuangYou, ZCOOL KuaiLe, ZCOOL XiaoWei, Ma Shan Zheng,
-    Zhi Mang Xing, Long Cang, LXGW Marker Gothic, Smiley Sans
+    Zhi Mang Xing, LXGW Marker Gothic, Smiley Sans
   许可：SIL Open Font License 1.1，见 OFL.txt
 
 NOLF 2 Modernizer (JServerDir.dll, NOLF2_CN.REZ 里的程序文件和 CRES.DLL、SRES.DLL)

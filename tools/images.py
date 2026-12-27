@@ -36,7 +36,7 @@ FONTS = ROOT / "assets/image-fonts"
 GAME = ("GAME.REZ", "GAME2.REZ", "MapPack001.rez", "MapPack002.rez", "Update_v1x3.rez")
 HD = ("Upscale.PART1.REZ", "Upscale.PART2.REZ", "Upscale.PART3.REZ")
 FACES = {name: f"{name.upper()}.ttf" for name in
-         ("sans", "serif", "groovy", "fun", "deco", "brush", "hand", "pen", "marker", "slant")}
+         ("sans", "serif", "groovy", "fun", "deco", "brush", "hand", "marker", "slant")}
 
 
 # --- DTX ---------------------------------------------------------------------------------------
@@ -143,7 +143,7 @@ def read_recipe(path: Path) -> dict[str, list[dict]]:
         if not line or line.startswith("#"):
             continue
         if line.startswith("["):
-            current = []
+            current = []  # "NAME@standard" replaces the entry in the standard set, for pictures that differ there
             for name in line.strip("[]").split(","):
                 images[name.strip()] = current
             continue
@@ -619,7 +619,11 @@ def line_shape(text: str, track: float, name: str, weight: int) -> np.ndarray:
     x = float(em)
     if track or "·" in text:
         for ch, step in zip(text, advance):
-            draw.text((x, em / 2), ch, 255, spare if ch == "·" else font)
+            if ch == "·":  # the dot of the other font goes to the middle of these characters
+                dot, height = spare.getbbox(ch), sum(face_extent(name, weight)) / 2
+                draw.text((x, em / 2 + height - (dot[1] + dot[3]) / 2), ch, 255, spare)
+            else:
+                draw.text((x, em / 2), ch, 255, font)
             x += step
     else:
         draw.text((x, em / 2), text, 255, font)
@@ -965,6 +969,19 @@ def redraw(image: np.ndarray, regions: list[dict], guide: list | None = None, cl
         elif "fill" in style:  # light on black: nothing is behind it
             mask = zone
             filled = np.broadcast_to(np.float32(colour(style["bg"])), current.shape)
+            if "ink" in style:  # two flat colours on black: take the share of the ink out of every pixel
+                pair = np.float32([colour(style["bg"]), colour(style["ink"])])
+                share = np.clip(current.reshape(-1, 3) @ np.linalg.pinv(pair), 0, 1)
+                mask = patch.zone(0, 0)
+                filled = np.clip(share.sum(1) * 1.08, 0, 1).reshape(*current.shape[:2], 1) * filled
+            if "cols" in style:  # a printed panel with fine upright streaks: each column keeps its own colour
+                mask = patch.zone(0, 0)
+                near = mask & (np.abs(current - filled).max(-1) < float(style.get("vary", 25)))
+                near = cv2.erode(near.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+                known = [x for x in range(near.shape[1]) if near[:, x].sum() >= 4]
+                tones = np.array([np.median(current[near[:, x], x], 0) for x in known])
+                line = np.stack([np.interp(np.arange(near.shape[1]), known, tones[:, channel]) for channel in range(3)], -1)
+                filled = np.broadcast_to(line[None].astype(np.float32), current.shape)
         elif "net" in style:  # left to the inpainting model, for all texts of the image at once
             part = cv2.warpPerspective(mask.astype(np.float32), patch.matrix, (width, height), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
             hole = np.maximum(hole, part)
@@ -1068,7 +1085,18 @@ def redraw(image: np.ndarray, regions: list[dict], guide: list | None = None, cl
             continue
         inside, seen = patch.zone(0, 0), patch.cut(alpha)
         levels[number] = float(seen[inside].max())
-        flat = np.full((*seen.shape, 1), np.percentile(seen[inside], 5), np.float32)
+        low = float(np.percentile(seen[inside], 5))
+        flat = np.full((*seen.shape, 1), low, np.float32)
+        ys, xs = np.nonzero(inside)
+        area = cv2.GaussianBlur(seen, (0, 0), 2)[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        rim = np.concatenate([area[0], area[-1], area[:, 0], area[:, -1]])
+        if "slope" in region["style"]:  # an uneven surface: carry the rim across it
+            down, across = (np.linspace(0, 1, size, dtype=np.float32) for size in area.shape)
+            level = area[0] * (1 - down[:, None]) + area[-1] * down[:, None]
+            side = area[:, :1] * (1 - across) + area[:, -1:] * across
+            corner = ((area[0, 0] * (1 - across) + area[0, -1] * across) * (1 - down[:, None])
+                      + (area[-1, 0] * (1 - across) + area[-1, -1] * across) * down[:, None])
+            flat[ys.min():ys.max() + 1, xs.min():xs.max() + 1, 0] = np.clip(level + side - corner, low * 0.8, rim.max())
         alpha = patch.replace(alpha[..., None], flat, inside)[..., 0]
     for number, ((region, patch, _, _), ink) in enumerate(zip(work, inks)):
         if not region["text"].strip():
@@ -1166,6 +1194,11 @@ def main() -> int:
     images = read_recipe(args.recipe)
     jobs, missing = [], []
     for name, regions in images.items():
+        if "@" in name:
+            continue
+        if not args.hd and f"{name}@standard" in images:
+            regions = images[f"{name}@standard"]
+            larger.pop(name, None)
         if args.only and not any(part in name for part in args.only.upper().split(",")):
             continue
         (jobs if name in files else missing).append((name, regions))

@@ -40,7 +40,6 @@ IMAGE_FONTS = {
     "DECO.ttf": "ZCOOLXiaoWei-Regular.ttf",
     "BRUSH.ttf": "MaShanZheng-Regular.ttf",
     "HAND.ttf": "ZhiMangXing-Regular.ttf",
-    "PEN.ttf": "LongCang-Regular.ttf",
     "MARKER.ttf": "LXGWMarkerGothic-Regular.ttf",
     "SLANT.ttf": "SmileySans-Oblique.ttf",
 }
