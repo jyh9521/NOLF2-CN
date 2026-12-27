@@ -78,26 +78,21 @@
 
 | 代码 | 效果 |
 | --- | --- |
-| `mpgod` | 上帝模式 |
-| `mphealth` | 生命全满 |
-| `mparmor` | 护甲全满 |
-| `mpammo` | 弹药全满 |
-| `mpguns` | 获得所有武器 |
-| `mpkfa` | 上帝模式 + 所有武器 |
-| `mptears` | 所有武器 + 无限弹药 |
-| `mpgear` | 获得所有道具装备 |
-| `mpmods` | 现有武器的全部改装件 |
-| `mpskillz` | 获得技能点 |
-| `mppoltergeist` | 敌人看不见你，但仍能听见 |
-| `mpclip` | 穿墙模式 |
-| `mpteleport` | 回到本关起点 |
-| `mpmaphole` | 直接通过当前场景 |
-| `mpnextmission` | 直接通过当前任务 |
-| `mpendgame` | 解锁全部章节 |
-| `mpboyisuck` | 清除本关所有敌人 |
-| `mpasscam` | 切换第三人称视角 |
-| `mprosebud` | 召唤雪地摩托 |
-| `mpbaddaboom` | 爆炸时尸体飞得更远 |
-| `mppos` | 显示坐标 |
-| `mptriggers` | 显示触发区域 |
-| `mpbuild` | 显示版本信息 |
+| `god` | 上帝模式 |
+| `health` | 生命全满 |
+| `armor` | 护甲全满 |
+| `ammo` | 弹药全满 |
+| `guns` | 获得所有武器 |
+| `kfa` | 上帝模式 + 所有武器 |
+| `tears` | 所有武器 + 无限弹药 |
+| `gear` | 获得所有道具装备 |
+| `mods` | 现有武器的全部改装件 |
+| `skillz` | 获得技能点 |
+| `poltergeist` | 敌人看不见你，但仍能听见 |
+| `maphole` | 直接通过当前场景 |
+| `nextmission` | 直接通过当前任务 |
+| `endgame` | 解锁全部章节 |
+| `rosebud` | 召唤雪地摩托 |
+| `baddaboom` | 爆炸时尸体飞得更远 |
+| `pos` | 显示坐标 |
+| `build` | 显示版本信息 |
