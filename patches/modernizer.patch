@@ -1,5 +1,5 @@
 diff --git a/Assets/Mod/Attributes/Layout.txt b/Assets/Mod/Attributes/Layout.txt
-index 5d13ae1..aa2f565 100644
+index 5d13ae1..77c63bb 100644
 --- a/Assets/Mod/Attributes/Layout.txt
 +++ b/Assets/Mod/Attributes/Layout.txt
 @@ -126,10 +126,10 @@ Light2				= "MainRight"
@@ -15,6 +15,15 @@ index 5d13ae1..aa2f565 100644
  GameTypeRect		= (320,208,585,306)
  FrameTexture		= "interface\menu\sprtex\menuframe2.dtx"
  
+@@ -893,7 +893,7 @@ FontFace2			= "Typist"
+ FontFile2			= "Interface\Fonts\TYPIST.TTF"
+ FontSize2			= 60
+ FontFace3			= "BethHand"
+-FontFile3			= "Interface\Fonts\BETHHAND.TTF"
++FontFile3			= "Interface\Fonts\BETHHAND_SC.TTF"
+ FontSize3			= 60
+ FontFace4           = "FiraCode"
+ FontFile4           = "Interface\Fonts\FiraCode-Regular.ttf"
 @@ -1582,7 +1582,7 @@ BasePos		= (170,60)
  Width		= 300
  MessageTime	= 7.5
@@ -1532,10 +1541,10 @@ index 5a6f7d5..a6c0f98 100644
  				// we know where we are in the text, but we won't do any
 diff --git a/Game/ClientShellDLL/ClientShellShared/UnicodeFont.cpp b/Game/ClientShellDLL/ClientShellShared/UnicodeFont.cpp
 new file mode 100644
-index 0000000..8eb66cc
+index 0000000..f80eafb
 --- /dev/null
 +++ b/Game/ClientShellDLL/ClientShellShared/UnicodeFont.cpp
-@@ -0,0 +1,916 @@
+@@ -0,0 +1,925 @@
 +// ----------------------------------------------------------------------- //
 +//
 +// MODULE  : UnicodeFont.cpp
@@ -1548,7 +1557,8 @@ index 0000000..8eb66cc
 +// screen, and packed into texture pages.
 +//
 +// A font has two faces: the original face of the game for Latin text and a
-+// companion face for everything else.  The companion of X.TTF is X_SC.TTF.
++// companion face for everything else.  The companion of X.TTF is X_SC.TTF.  When
++// the layout names X_SC.TTF itself, that face draws the Latin text as well.
 +//
 +// ----------------------------------------------------------------------- //
 +
@@ -1779,6 +1789,13 @@ index 0000000..8eb66cc
 +		std::string s(pszFile ? pszFile : "");
 +		size_t nDot = s.rfind('.');
 +		return nDot == std::string::npos ? s + "_SC" : s.substr(0, nDot) + "_SC" + s.substr(nDot);
++	}
++
++	bool IsCompanion(const char *pszFile)
++	{
++		std::string s(pszFile ? pszFile : "");
++		s = s.substr(0, s.rfind('.'));
++		return s.size() > 3 && !stricmp(s.c_str() + s.size() - 3, "_SC");
 +	}
 +
 +	// Positive heights include the internal leading, negative ones are the size of the em square
@@ -2386,8 +2403,9 @@ index 0000000..8eb66cc
 +
 +		CUIFont* CreateFont(const char *pszFile, const char*, uint32 nPtSize, uint8, uint8)
 +		{
-+			int nLatin = LoadFace(pszFile);
-+			int nWide = LoadFace(CompanionFile(pszFile).c_str());
++			bool bSingle = IsCompanion(pszFile);
++			int nLatin = bSingle ? -1 : LoadFace(pszFile);
++			int nWide = LoadFace(bSingle ? pszFile : CompanionFile(pszFile).c_str());
 +			if (nWide >= 0 && s_nDefaultWide < 0) s_nDefaultWide = nWide;
 +			if (nWide < 0) nWide = s_nDefaultWide;
 +			if (nLatin < 0 && nWide < 0) return NULL;
