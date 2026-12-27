@@ -17,7 +17,7 @@ index fd5dc28..8f33be5 100644
  PortTCP=28900
  PortUDP=27900
 diff --git a/Assets/Mod/Attributes/Layout.txt b/Assets/Mod/Attributes/Layout.txt
-index 5d13ae1..77c63bb 100644
+index 5d13ae1..50d8a48 100644
 --- a/Assets/Mod/Attributes/Layout.txt
 +++ b/Assets/Mod/Attributes/Layout.txt
 @@ -126,10 +126,10 @@ Light2				= "MainRight"
@@ -33,6 +33,29 @@ index 5d13ae1..77c63bb 100644
  GameTypeRect		= (320,208,585,306)
  FrameTexture		= "interface\menu\sprtex\menuframe2.dtx"
  
+@@ -220,7 +220,7 @@ LoopFX0			= "MainLoopFX"
+ ItemSpace			= 10
+ ColumnWidth			= 240
+ SliderWidth			= 240
+-FrameRect			= (312,176,563,324)
++FrameRect			= (312,176,563,354)
+ FrameTexture		= "interface\menu\sprtex\menuframe2.dtx"
+ ScaleName0			= "mainASIHWtext"
+ Light0				= "MainLeft"
+@@ -229,11 +229,11 @@ FX0					= "MainBackFX"
+ LoopFX0			= "MainLoopFX"
+ 
+ [ScreenGame]
+-PageRect			= (76,160,585,385)
++PageRect			= (76,130,585,385)
+ FontSize			= 14
+ ColumnWidth			= 280
+ SliderWidth			= 200
+-FrameRect			= (340,176,580,396)
++FrameRect			= (340,146,580,416)
+ FrameTexture		= "interface\menu\sprtex\menuframe2.dtx"
+ ScaleName0			= "mainASIHWtext"
+ Light0				= "MainLeft"
 @@ -893,7 +893,7 @@ FontFace2			= "Typist"
  FontFile2			= "Interface\Fonts\TYPIST.TTF"
  FontSize2			= 60
@@ -1181,7 +1204,7 @@ index 608a8de..21be603 100644
  	nHeight[0] = m_Server.GetBaseHeight() + m_Header[0].GetBaseHeight() + m_Team[0].GetBaseHeight() + 24;
  	nHeight[1] = m_Team[1].GetBaseHeight() + m_Header[1].GetBaseHeight() + 16;
 diff --git a/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp b/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp
-index ac15e26..d15e69a 100644
+index ac15e26..050705d 100644
 --- a/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp
 +++ b/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp
 @@ -10,6 +10,7 @@
@@ -1206,6 +1229,32 @@ index ac15e26..d15e69a 100644
  
  
  	ApplyPosition(g_pInterfaceResMgr->GetYRatio(), g_pInterfaceResMgr->Get4x3Offset());
+@@ -336,10 +342,13 @@ void CHUDSubtitles::ApplyPosition(float fScale, int nOffset)
+ 		m_DisplayRect.x = (float)(pos.x * m_fScale) + nOffset;
+ 		m_DisplayRect.y = (float)pos.y * m_fScale;
+ 		m_DisplayRect.width = (float)width * m_fScale;
+-		m_DisplayRect.height = (float)m_nMaxLines * (float)m_nFontSize;
++		m_DisplayRect.height = 2.0f + (float)m_nMaxLines * (float)m_nFontSize;
+ 
+ 		
+-		if (!m_bOverflow)
++		m_pText->SetWrapWidth((uint16)m_DisplayRect.width);
++		if (m_bOverflow)
++			m_pText->SetPosition(m_DisplayRect.x,m_DisplayRect.y);
++		else
+ 		{
+ 			float textX = m_DisplayRect.x;
+ 			float textY = m_DisplayRect.y;
+@@ -351,6 +360,9 @@ void CHUDSubtitles::ApplyPosition(float fScale, int nOffset)
+ 			m_fOffset = (m_DisplayRect.height - fh);
+ 			textY += m_fOffset;
+ 
++			// Without this a line that is on screen when the scale changes jumps to the top left
++			m_pText->SetPosition(textX,textY);
++
+ 		}
+ 
+ 	}
 diff --git a/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp b/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
 index 0111858..14c71aa 100644
 --- a/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
