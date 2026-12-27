@@ -237,8 +237,8 @@
 13.4,37.6,36.8,47.4 | Forever 2 | 永生2 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.75
 58,26.8,89,37.4 | Cate Archer | 凯特·阿彻 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.8
 71,37.6,77,44.4 | is | 是 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.8
-13.8,52,36,62.2 | A Spy In | 间谍身陷 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.7 track:0 max:0.88
-5.2,62.8,45.2,73.6 | H.A.R.M.'s Way | H.A.R.M.之道 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.72 track:0 max:0.88
+13.8,52,36,62.2 | A Spy In | 谍入 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.78 track:0.12
+5.2,62.8,45.2,73.6 | H.A.R.M.'s Way | 险境 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.86 track:0.3
 83.7,51.6,90.4,58.8 | and | 与 | f:fun fill bg:fef9c6 ink:c0000c c:c0000c z:0.9 l
 66.6,68.8,81.6,75.6 | presents | 联合呈献 | f:fun narrow:0.9 fill bg:fef9c6 ink:c0000c c:c0000c z:0.62 track:0 max:0.85
 
