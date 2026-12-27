@@ -840,7 +840,7 @@ index fccc8a7..66bd225 100644
  #endif // __GADGET_DISABLER_H__
 \ No newline at end of file
 diff --git a/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp b/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
-index ea616e1..d50da9a 100644
+index ea616e1..ce758a6 100644
 --- a/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
 +++ b/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
 @@ -12,6 +12,7 @@
@@ -934,7 +934,35 @@ index ea616e1..d50da9a 100644
  	}
  	else {
  		SDL_Log("Error hooking window: %s", SDL_GetError());
-@@ -4854,7 +4881,7 @@ void CGameClientShell::HandleWeaponPickup(uint8 nWeaponID, bool bSuccess /* = tr
+@@ -4805,6 +4832,13 @@ BOOL HookWindow()
+ 
+ void UnhookWindow()
+ {
++	// SDL took over the window after us and puts our procedure back when it lets go, so it has to
++	// go first.  Otherwise the window keeps calling us after the engine unloaded this DLL.
++	if (g_SDLWindow) {
++		SDL_DestroyWindow(g_SDLWindow);
++		g_SDLWindow = NULL;
++	}
++
+ 	if(g_pfnMainWndProc && g_hMainWnd)
+ 	{
+ 		SetWindowLong(g_hMainWnd, GWL_WNDPROC, (LONG)g_pfnMainWndProc);
+@@ -4812,11 +4846,8 @@ void UnhookWindow()
+ 		g_pfnMainWndProc = NULL;
+ 	}
+ 
+-	// Kill the window!
+-	if (g_SDLWindow) {
+-		SDL_DestroyWindow(g_SDLWindow);
+-		g_SDLWindow = NULL;
+-	}
++	// This handler is in this DLL as well
++	SetUnhandledExceptionFilter(NULL);
+ }
+ 
+ // --------------------------------------------------------------------------- //
+@@ -4854,7 +4885,7 @@ void CGameClientShell::HandleWeaponPickup(uint8 nWeaponID, bool bSuccess /* = tr
  	WEAPON const *pWeapon = g_pWeaponMgr->GetWeapon(nWeaponID);
  	if (!pWeapon) return;
  
@@ -943,7 +971,7 @@ index ea616e1..d50da9a 100644
  	if (bSuccess)
  	{
  		if (g_pPlayerStats->HaveWeapon(nWeaponID) && g_pPlayerMgr->IsSearching())
-@@ -4912,11 +4939,11 @@ void CGameClientShell::HandleGearPickup(uint8 nGearId, bool bSuccess /* = true *
+@@ -4912,11 +4943,11 @@ void CGameClientShell::HandleGearPickup(uint8 nGearId, bool bSuccess /* = true *
  	int nNameId = pGear->nNameId;
  	if (!nNameId) return;
  
@@ -957,7 +985,7 @@ index ea616e1..d50da9a 100644
  	if (bSuccess)
  	{
  		FormatString(IDS_GEARPICKUP,szMsg,sizeof(szMsg),szName);
-@@ -4951,11 +4978,11 @@ void CGameClientShell::HandleModPickup(uint8 nModId, bool bSuccess /* = true */)
+@@ -4951,11 +4982,11 @@ void CGameClientShell::HandleModPickup(uint8 nModId, bool bSuccess /* = true */)
  	int nNameId = pMod->nNameId;
  	if (!nNameId) return;
  
@@ -1586,6 +1614,102 @@ index f853a7c..9adea9f 100644
  		eInput = CLTGUIEditCtrl::kInputAll;
  	};
  
+diff --git a/Game/ClientShellDLL/ClientShellShared/Music.cpp b/Game/ClientShellDLL/ClientShellShared/Music.cpp
+index cc2a743..ee77cc6 100644
+--- a/Game/ClientShellDLL/ClientShellShared/Music.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/Music.cpp
+@@ -35,6 +35,7 @@ CMusic::CMusic( )
+ 	m_bMusicEnabled = TRUE;
+ 	m_bLevelInitialized = FALSE;
+ 	m_bHighQuality = true;
++	m_nLastPlayTime = 0;
+ 	m_bUseSavedState = false;
+ 
+ 	m_nMenuVolume	= 0;
+@@ -91,6 +92,32 @@ LTBOOL CMusic::Init( ILTClient *pClientDE)
+     return LTTRUE;
+ }
+ 
++// ----------------------------------------------------------------------- //
++//
++//	ROUTINE:	CMusic::StopForUnload
++//
++//	PURPOSE:	DirectMusic crashes if the music is unloaded while it still
++//				plays, often only when the next music is loaded.  Stopping
++//				isn't done at once either, so give it a moment.
++//
++// ----------------------------------------------------------------------- //
++void CMusic::StopForUnload()
++{
++	if (!IsInitialized() || !IsLevelInitialized() || m_pMusicMgr == NULL) return;
++
++	m_pMusicMgr->Stop(LTDMEnactImmediately);
++
++	const uint32 nWait = 300;
++
++	if (m_State.bPlaying || GetTickCount() - m_nLastPlayTime < nWait)
++	{
++		Sleep(nWait);
++	}
++
++	m_State.bPlaying = LTFALSE;
++	m_nLastPlayTime = GetTickCount() - nWait;
++}
++
+ // ----------------------------------------------------------------------- //
+ //
+ //	ROUTINE:	CMusic::Term
+@@ -101,7 +128,7 @@ LTBOOL CMusic::Init( ILTClient *pClientDE)
+ void CMusic::Term( )
+ {
+ 	// Make sure we clean up when we end this baby...
+-	Stop();
++	StopForUnload();
+ 
+ 	if (m_pMusicMgr != NULL)
+ 	{
+@@ -204,7 +231,9 @@ void CMusic::TermLevel()
+ 	// make sure directmusic mgr was available
+ 	if (m_pMusicMgr != NULL)
+ 	{
+-		// initialize the music mgr
++		StopForUnload();
++
++		// terminate the music level
+ 		m_pMusicMgr->TermLevel();
+ 	}
+ 
+@@ -528,6 +557,7 @@ void CMusic::Stop(const LTDMEnactTypes nStart)
+ 	// Stop playing music
+ 	m_pMusicMgr->Stop(nStart);
+     m_State.bPlaying = LTFALSE;
++	m_nLastPlayTime = GetTickCount();
+ }
+ 
+ 
+diff --git a/Game/ClientShellDLL/ClientShellShared/Music.h b/Game/ClientShellDLL/ClientShellShared/Music.h
+index e726a2c..dd44f59 100644
+--- a/Game/ClientShellDLL/ClientShellShared/Music.h
++++ b/Game/ClientShellDLL/ClientShellShared/Music.h
+@@ -139,6 +139,9 @@ class CMusic
+ 
+ 		// private functions
+ 
++		// Make sure nothing is playing before the music is unloaded
++		void StopForUnload();
++
+ 		// Initialize the music for the current game level
+ 		LTBOOL InitLevel(char* pDirectory, char* pControlFile);
+ 
+@@ -171,6 +174,8 @@ class CMusic
+ 
+ 		bool				m_bHighQuality;		// Music quality high or low
+ 
++		uint32				m_nLastPlayTime;	// When music was last playing, in ms
++
+ 		bool				m_bUseSavedState;
+ 		CMusicState			m_SavedState;
+ };
 diff --git a/Game/ClientShellDLL/ClientShellShared/NodeController.cpp b/Game/ClientShellDLL/ClientShellShared/NodeController.cpp
 index c0cade7..7a5dfc9 100644
 --- a/Game/ClientShellDLL/ClientShellShared/NodeController.cpp
