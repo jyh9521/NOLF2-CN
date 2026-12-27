@@ -1,3 +1,31 @@
+diff --git a/Assets/Mod/Attributes/Layout.txt b/Assets/Mod/Attributes/Layout.txt
+index 5d13ae1..4dc8fa7 100644
+--- a/Assets/Mod/Attributes/Layout.txt
++++ b/Assets/Mod/Attributes/Layout.txt
+@@ -126,10 +126,10 @@ Light2				= "MainRight"
+ Light3				= "Floor"
+ SelectFXCenter		= 1
+ FX0					= "MainBackFX"
+-IntroFX0			= "MainLoopFX"
++IntroFX1			= "MainIntroFX"
+ //ShortIntroFX1		= "MainLoopFX"
+ LoopFX1				= "MainLoopFX"
+-//IntroFX0			= "CateInterfaceFX"
++IntroFX0			= "CateInterfaceFX"
+ GameTypeRect		= (320,208,585,306)
+ FrameTexture		= "interface\menu\sprtex\menuframe2.dtx"
+ 
+@@ -2482,8 +2482,8 @@ TextDisColor	= <128.0, 128.0, 128.0>
+ 
+ [Transition0]	//----------------------------	Main
+ TransitionTo			= "ScreenMain"
+-//IntroFX0			= "CateInterfaceFX"
+-IntroFX0			= "MainLoopFX"
++IntroFX0			= "CateInterfaceFX"
++IntroFX1			= "MainIntroFX"
+ LoopFX1				= "MainLoopFX"
+ 
+ [Transition1]	//----------------------------	Single to Load
 diff --git a/Engine/sdk/inc/ltbasedefs.h b/Engine/sdk/inc/ltbasedefs.h
 index 7ea8d60..63b2251 100644
 --- a/Engine/sdk/inc/ltbasedefs.h
@@ -42,6 +70,36 @@ index 4c4423c..d0cc40f 100644
  			GetHelpString(m_dwCurrHelpID,m_nSelection,szHelpText,sizeof(szHelpText));
  
  			if (s_pHelpStr && strlen(szHelpText))
+diff --git a/Game/ClientShellDLL/ClientShellShared/ChainedFX.cpp b/Game/ClientShellDLL/ClientShellShared/ChainedFX.cpp
+index 16fcf0a..85127cb 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ChainedFX.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ChainedFX.cpp
+@@ -11,6 +11,16 @@
+ #include "stdafx.h"
+ #include "ChainedFX.h"
+ #include "GameClientShell.h"
++#include "InterfaceResMgr.h"
++
++// The opening of the main menu waits for its cue just outside the picture.  Up to 16:9 it
++// stays hidden there, on wider screens it would be seen standing still at the edges.
++static bool IsTooWideForIntro(const char* szName)
++{
++	const float kWidestAspect = 1.85f;
++	return (!_stricmp(szName, "CateInterfaceFX") || !_stricmp(szName, "MainIntroFX"))
++		&& g_pInterfaceResMgr->GetAspectRatio() > kWidestAspect;
++}
+ 
+ 
+ void CChainedFX::Init(char* szIntroName, char* szShortIntroName, char* szLoopName)
+@@ -34,7 +44,7 @@ void CChainedFX::Start(bool bUseShortIntro)
+ 		if (strlen(m_szShortIntroName))
+ 			pFX = g_pLayoutMgr->GetFX(m_szShortIntroName);
+ 	}
+-	else if (strlen(m_szIntroName))
++	else if (strlen(m_szIntroName) && !IsTooWideForIntro(m_szIntroName))
+ 		pFX = g_pLayoutMgr->GetFX(m_szIntroName);
+ 
+ 	if (pFX)
 diff --git a/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp b/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp
 index e742310..940b74d 100644
 --- a/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp
