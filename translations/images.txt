@@ -1,0 +1,894 @@
+# 图片文字表，由 tools/images.py 使用，格式见 README.md
+
+# --- 界面 ---
+
+[INTERFACE/HUD/CARRYING_HVY.DTX, INTERFACE/HUD/NODROP_HVY.DTX]
+24,34,76,62 | Hvy | 重 | cut w:900 z:1.35 grow:0
+[INTERFACE/HUD/CARRYING_LGT.DTX, INTERFACE/HUD/NODROP_LGT.DTX]
+24,34,76,62 | Lgt | 轻 | cut w:900 z:1.35 grow:0
+[INTERFACE/HUD/CARRY_HVY.DTX]
+53,18,72,80 | Hvy |  | cut grow:0
+50.5,36,75.5,61 | (text) | 重 | keep cut:224 c:bbe8d8 w:900 z:1
+[INTERFACE/HUD/CARRY_LGT.DTX]
+53,18,72,80 | Lgt |  | cut grow:0
+50.5,36,75.5,61 | (text) | 轻 | keep cut:224 c:bbe8d8 w:900 z:1
+
+[INTERFACE/HUD/SPRTEX/OVERLOAD1.DTX, INTERFACE/HUD/SPRTEX/OVERLOAD2.DTX]
+2,0.5,98,20 | OVERLOAD! | 过载！ | keep cut c:ff0000 f:groovy z:1.05 track:0.12
+[INTERFACE/HUD/SPRTEX/WARNING1.DTX, INTERFACE/HUD/SPRTEX/WARNING2.DTX]
+6,0.5,94,20 | WARNING! | 警告！ | keep cut c:ff0000 f:groovy z:1.05 track:0.12
+[INTERFACE/HUD/SPRTEX/TRACK1.DTX, INTERFACE/HUD/SPRTEX/TRACK2.DTX, INTERFACE/HUD/SPRTEX/TRACK3.DTX]
+31,0,69,8 | TRACKING | 追踪中 | keep cut c:00aa28 f:groovy z:1 track:0.15
+
+[INTERFACE/MENU/SKINS/LOAD.DTX]
+1,32,98.5,67.5 | LOADING | 载入中 | cut c:ffffff w:900 z:1.15 track:0.2
+
+[INTERFACE/MENU/SPRTEX/ABIGAIL.DTX]
+53,10,74.5,16.5,77.5,36,51,27 | Hi daddy! I love you! |  | ink:0c0c0c it:36 all grow:0 net
+51.5,27,69,41.5 | Abigail |  | ink:0c0c0c it:36 all grow:0 net
+63.5,17.5,21,8 | (line 1) | 嗨，爸爸！ | keep r:-17 f:hand c:121212
+63.5,26.5,21,8 | (line 2) | 我爱你！ | keep r:-15 f:hand c:121212
+59,34.2,15,7.5 | (line 3) | 阿比盖尔 | keep r:-17 f:hand c:121212
+
+[INTERFACE/MENU/SPRTEX/SIBARIALPHOTOS.DTX]
+38.5,11.5,54,17 | electric |  | ink:e04828,a03424 it:80 all grow:0 net
+39.5,16.5,50.2,21 | fence |  | ink:e04828,a03424 it:80 all grow:0 net
+45,16.2,11,8 | (electric fence) | 电网 | keep r:5 f:pen c:de4426 bold:0.01
+74.3,4,86,10.2 | NEW | 新 | ink:e04828,a03424 it:80 all grow:0 net f:pen c:de4426 bold:0.02 z:1.15
+72,12.6,89,23.6 | records building | 档案/大楼 | ink:e04828,a03424 it:80 all grow:0 net f:pen c:de4426 bold:0.01
+75.4,28.2,90,39 | Propane tank | 丙烷罐 | ink:e04828,a03424 it:80 all grow:0 net f:pen c:de4426 bold:0.01 z:0.55
+82.8,45.7,13.4,3.2 | TOP SECRET | 绝密 | r:11 net w:900 track:1.5 ink:c8143c it:90 all c:d0143c grow:0 z:1.15
+18.3,37.5,30.7,49.8 | fuel depot | 燃料库 | ink:e04828,e88860 it:80 all grow:0 net f:pen c:de4426 bold:0.01 z:0.45
+69,56.2,86.5,74 | old records building | 旧/档案/大楼 | ink:e04828,e88860 it:80 all grow:0 net f:pen c:de4426 bold:0.01
+41,64.6,53,77.5 | front gate | 正门 | ink:e04828,a03424 it:80 all grow:0 net f:pen c:de4426 bold:0.01 z:0.6
+13.4,75,29.9,70.3,28.2,80.5,15,82.4 | insertion point | 潜入点 | ink:e04828,a03424 it:80 all grow:0 net f:pen c:de4426 bold:0.01 z:0.5
+60.7,87.3,13.4,3.2 | TOP SECRET | 绝密 | r:-13 net w:900 track:1.5 ink:c8143c it:90 all c:d0143c grow:0 z:1.15
+
+[INTERFACE/MENU/SPRTEX/SIBBLUEP1.DTX]
+11,48.5,19.5,51.6 | Kitchen | 厨房 | net like z:1
+38.8,39.3,45.3,43.4 | Security Gate | 安全/闸门 | net ink:3a78c0 it:70 all c:3a78c0 grow:0.05
+23.4,49.3,29.6,53.2 | Security Gate | 安全/闸门 | net ink:3a78c0 it:70 all c:3a78c0 grow:0.05
+35,50.5,41.5,57 | Boiler Room | 锅炉/房 | net like z:0.95
+54.8,31.4,62.6,35.4 | Laundry | 洗衣房 | net like z:0.95
+83,37.4,91.6,40.6 | Storage | 储藏室 | net like z:1
+88,27.4,93.2,30.5 | Bath | 浴室 | net like z:1
+58.3,59.4,64.8,62.4 | Office | 办公室 | net like z:0.95
+14,76,22.6,79.4 | Storage | 储藏室 | net like z:0.95
+32.4,76,40.8,79.4 | Storage | 储藏室 | net like z:0.95
+53.7,82.2,62.4,85.6 | Storage | 储藏室 | net like z:0.95
+81.5,73.7,92,77.3 | Receiving | 收货处 | net like z:0.95
+53.3,15.6,59.6,20.2 | ADD |  | ink:c82034 it:95 all grow:0 net
+56,19.6,68.6,24.2 | CHUTE |  | ink:c82034 it:95 all grow:0 net
+61.5,20.2,13,5 | (add chute) | 加装滑道 | keep r:5 f:pen c:c42032 bold:0.015
+26,60,36.2,67 | ALARM | 警报器 | ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:0.7
+58.8,54,69,59.6 | ALARM | 警报器 | ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:0.8
+74.4,45.4,86.8,50.6 | SECURITY |  | ink:c82034 it:95 all grow:0 net
+76,50,88.6,55.4 | CAMERA |  | ink:c82034 it:95 all grow:0 net
+81.5,50.3,11.5,8.5 | (security camera) | 监控/摄像头 | keep r:7 f:pen c:c42032 bold:0.015
+
+[INTERFACE/MENU/SPRTEX/SIBBLUEP2.DTX]
+13.6,30.2,21.3,33.4 | Kitchen | 厨房 | net like z:1
+47.2,30,55.2,33.3 | Laundry | 洗衣房 | net like z:0.95 ink:3a68a8 it:70 all grow:0
+57.6,34.4,65.8,37.8 | Security | 保安室 | net like z:0.95 ink:3a68a8 it:70 all grow:0
+61.8,39.7,11.5,4.6 | ALARM | 警报器 | r:32 ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:1.1
+78.6,30.6,86.4,34 | Storage | 储藏室 | net like z:0.95
+15.4,49.4,24.9,52.9 | Mess Hall | 食堂 | net like z:1
+84.5,56,89.4,59.2 | Bath | 浴室 | net like z:1
+84.5,65.4,89.4,68.8 | Bath | 浴室 | net like z:1
+49.3,71.6,55.2,75.2 | Foyer | 门厅 | net like z:0.95
+49,75.2,62.2,79.2 | SECURITY |  | ink:c82034 it:95 all grow:0 net
+50.6,78.4,62.2,82 | CAMERA |  | ink:c82034 it:95 all grow:0 net
+55.6,78.3,12,6.6 | (security camera) | 监控/摄像头 | keep r:3 f:pen c:c42032 bold:0.015
+65,74.8,71.2,77.8 | Office | 办公室 | net like z:0.95
+79.2,74.8,88.8,81.2 | General's Office | 将军/办公室 | net like
+17.5,77.2,23.5,80.4 | Office | 办公室 | net like z:0.95
+32.5,77.2,38.6,80.4 | Office | 办公室 | net like z:0.95
+46.4,17,52.4,21.8 | ADD |  | ink:c82034 it:95 all grow:0 net
+50,20.6,60.4,25.6 | CHUTE |  | ink:c82034 it:95 all grow:0 net
+54,21,12.5,5 | (add chute) | 加装滑道 | keep r:-4 f:pen c:c42032 bold:0.015
+
+[INTERFACE/MENU/SPRTEX/SIBBLUEP3.DTX]
+12.8,34.7,19,37.8 | Office | 办公室 | net like z:0.95
+25,26,30,29.2 | Bath | 浴室 | net like z:1
+34.3,26,39.2,29.2 | Bath | 浴室 | net like z:1
+47,29,53.2,32.2 | Office | 办公室 | net like z:0.95
+59.8,26.4,69.6,32.2 | ALARM | 警报器 | ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:0.8
+61,37.6,69.2,41 | Security | 保安室 | net like z:0.95
+28.7,40.7,14,5.4 | SECURITY | 监控 | r:33 ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:0.95
+30.9,44.2,13.5,5 | CAMERA | 摄像头 | r:33 ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:1
+71.8,49.7,14,5.4 | SECURITY | 监控 | r:17 ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:0.95
+71.6,53.9,13,4.6 | CAMERA | 摄像头 | r:17 ink:c82034 it:95 all grow:0 net f:pen c:c42032 bold:0.015 z:1
+12.9,53.8,19,57 | Office | 办公室 | net like z:0.95
+84.2,53,90,56.3 | Office | 办公室 | net like z:0.95
+12.6,67,20.5,70.3 | Storage | 储藏室 | net like z:0.95
+76,64.7,81.8,68 | Office | 办公室 | net like z:0.95
+12.5,78.3,18.6,81.6 | Office | 办公室 | net like z:0.95
+25.8,77.6,31.8,81 | Office | 办公室 | net like z:0.95
+87,75.4,92.4,78.7 | Conf. | 会议室 | net like z:0.95
+74.5,78.9,80.6,82.2 | Office | 办公室 | net like z:0.95
+
+[INTERFACE/MENU/SPRTEX/SIBHUBMAP.DTX]
+35.6,6.1,21.5,6.8 | installation | 设施 | r:11 ink:3c3098,5a50a8 it:70 all grow:0 net f:pen c:3a2e94 bold:0.02 z:1
+80.8,3.6,91.4,7.4 | comm. |  | ink:3c3098,5a50a8 it:70 all grow:0 net
+81.6,7,93.4,11.8 | tower |  | ink:3c3098,5a50a8 it:70 all grow:0 net
+86.5,7.6,11,6.4 | (comm. tower) | 通信塔 | keep r:4 f:pen c:3a2e94 bold:0.02
+15.2,34.3,11.2,5.4 | cabin | 木屋 | r:14 ink:3c3098,5a50a8 it:70 all grow:0 net f:pen c:3a2e94 bold:0.02 z:1.05
+34.1,43.4,8.4,4.2 | jump | 跳下 | r:14 ink:4a4290,6a60a8 it:60 all grow:0 net f:pen c:4a4094 bold:0.02 z:1
+92.8,19.2,97,21.8 | km | 公里 | ink:3c3098,5a50a8 it:70 all grow:0 net f:pen c:3a2e94 bold:0.02 z:1.05
+90,57.2,12,5 | BRIDGE | 桥 | r:19 ink:3c3098,4a3c88 it:75 all grow:0 net f:pen c:3a2e94 bold:0.02 z:1.1
+87,74.2,9.6,4.8 | guard | 守卫 | r:5 ink:3c3098,5a50a8 it:70 all grow:0 net f:pen c:3a2e94 bold:0.02 z:1
+35.9,87.8,43.8,91.6 | Power |  | ink:3c3098,5a50a8 it:70 all grow:0 net
+37,91,47,95 | station |  | ink:3c3098,5a50a8 it:70 all grow:0 net
+41.4,91,10,5.4 | (power station) | 发电站 | keep r:-3 f:pen c:3a2e94 bold:0.02
+80.6,85.2,95.8,90 | lake/house | 湖和别墅 | ink:3c3098,5a50a8 it:70 all grow:0 net f:pen c:3a2e94 bold:0.02 z:0.95
+81.6,91.2,92.2,95.6 | plane | 飞机 | ink:3c3098,5a50a8 it:70 all grow:0 net f:pen c:3a2e94 bold:0.02 z:1
+
+[INTERFACE/SKINS/SIBHUBMAP.DTX]
+38,6.4,18.6,6.6 | installation | 设施 | r:8 ink:3c30a0,5a50a8 it:70 all grow:0 net f:pen c:382ea0 bold:0.01 z:1
+80.4,3.2,92,7.6 | comm. |  | ink:3c30a0,5a50a8 it:70 all grow:0 net
+80.6,8,91.4,12.2 | tower |  | ink:3c30a0,5a50a8 it:70 all grow:0 net
+86,7.4,11,6.4 | (comm. tower) | 通信塔 | keep r:4 f:pen c:382ea0 bold:0.01
+10.6,34.4,17.2,38 | cabin | 木屋 | ink:3c30a0,5a50a8 it:70 all grow:0 net f:pen c:382ea0 bold:0.01 z:1.2
+92,18.8,95.6,21.9 | km | 公里 | ink:3c30a0,5a50a8 it:70 all grow:0 net f:pen c:382ea0 bold:0.01 z:1.1
+90.4,58,11,4.8 | BRIDGE | 桥 | r:5 ink:3c30a0,4a3c88 it:75 all grow:0 net f:pen c:382ea0 bold:0.01 z:1.1
+78.2,76.8,85,81.6 | gaurd | 守卫 | ink:3c30a0,4a3c88 it:70 all grow:0 net f:pen c:382ea0 bold:0.01 z:0.85
+36,87.5,44.4,91.4 | Power |  | ink:3c30a0,5a50a8 it:70 all grow:0 net
+35.4,91,45.4,94.6 | station |  | ink:3c30a0,5a50a8 it:70 all grow:0 net
+40.4,90.8,9.4,5.2 | (power station) | 发电站 | keep r:-3 f:pen c:382ea0 bold:0.01
+79.8,86,89.6,89.9 | Dacha & | 别墅和 | ink:3c30a0,5a50a8 it:70 all grow:0 net f:pen c:382ea0 bold:0.01 z:1.1
+82,91.2,90,95.6 | Lake | 湖 | ink:3c30a0,5a50a8 it:70 all grow:0 net f:pen c:382ea0 bold:0.01 z:1
+
+[INTERFACE/MENU/SPRTEX/PAPER1.DTX]
+4,9.4,31,12.3 | HEADQUARTERS | 总部 | w:900 track:5.2 net like z:1.05
+66,10.4,92,12.6 | Branch 11, Department C | 第11分部，C部门 | w:800 right net like z:1.05
+24,95.2,74,97.6 | CONFIDENTIAL DOCUMENT FOR INTERNAL USE ONLY | 机密文件，仅供内部使用 | w:800 track:0.25 net like z:1.05
+
+[INTERFACE/MENU/SPRTEX/PAPER2.DTX]
+30,15.9,47.6,18.2 | The leading experts | 统治世界的 | slant:0.2 w:800 right net like z:1
+52.6,15.9,71.2,18.2 | in World Domination | 顶尖专家 | slant:0.2 w:800 l net like z:1
+40.7,95.5,57,3.4 | DESTROY AFTER READING | 阅后销毁 | r:-1 f:serif w:900 track:0.8 net like z:1.2
+
+[INTERFACE/MENU/SPRTEX/UNITYFIELDMANUAL.DTX]
+4.3,8,31.4,10.3 | HEADQUARTERS | 总部 | w:900 track:6.2 net like z:1.05
+76,2.5,81.2,4.3 | NO. | 编号 | net like z:1 l
+40,5.9,48,7.8 | Name: | 名称： | net like z:1 l
+40,9.7,48,11.6 | TYPE: | 类型： | net like z:1 l
+48.5,9.7,73.6,11.6 | FIELD MANUAL | 外勤手册 | net like z:1 l track:0.4
+5,93.2,16,95.1 | BRANCH: | 分部： | net like z:1 l
+40,93.2,57,95.1 | DEPARTMENT: | 部门： | net like z:1 l
+
+[INTERFACE/MENU/SPRTEX/EVILALLIANCE.DTX]
+41,17.8,59.6,22.6 | EVIL | 邪恶 | f:serif w:900 arc:-0.35 track:0.9 net like z:0.95
+
+[INTERFACE/MENU/SPRTEX/LOADINGC6.DTX, INTERFACE/MENU/SPRTEX/LOADINGC6X.DTX]
+73.4,31.2,99.9,27.6,99.9,32.2,73.6,34.6 | TRAILER COURT | 拖车公园 | w:800 net like z:1 track:0.35
+71,12,97,11,98.6,25,72,26.5 | Serenity Valley | 宁静谷 | f:brush net like z:0.8
+
+[INTERFACE/SKINS/35MM.DTX]
+42,27,66,10 | TOP SECRET | 绝密 | r:24 w:900 track:0.8 net like z:1.3
+31.5,36.4,60.5,42.3 | Professional | 专业胶卷 | ink:ffffff it:90 c:f2f2f2 grow:0 all net like
+
+[INTERFACE/SKINS/CAPTAINSLOG.DTX]
+57,13,97,23 | CAPTAIN'S | 船长 | f:serif w:900 track:0.3
+69,25,86,33.5 | LOG | 日志 | f:serif w:900 z:0.95
+
+[INTERFACE/SKINS/DOSSIER.DTX]
+6,6,52,21 | OFFICIAL USE ONLY | 仅供/公务使用 | v w:800
+
+[INTERFACE/SKINS/LETTER_01.DTX]
+34,19,47,6 | CLASSIFIED | 机密 | r:16 track:0.9 w:900 tight z:1.6
+
+[INTERFACE/SKINS/LOOSEFILES_01.DTX]
+47,67,43,5.4 | CLASSIFIED | 机密 | r:8 track:0.9 w:900 tight z:1.6
+
+[INTERFACE/SKINS/MENVELOPE.DTX]
+41,55,53,6 | TOP SECRET | 绝密 | r:27 track:0.9 w:900 tight z:1.6
+[PROPS/SKINS/MENVELOPE.DTX]
+41,55.5,53,6 | TOP SECRET | 绝密 | r:27 track:0.9 w:900 tight z:1.6 net like
+
+[INTERFACE/SKINS/REELTOREEL.DTX]
+33,88.8,83.5,96.6 | TOP SECRET | 绝密 | track:0.9 w:900 ink:b02818 it:110 all c:b01c14 net grow:0.05 z:1.25
+
+[INTERFACE/SKINS/MANIFEST.DTX]
+74.5,52,79,92 | Shipping Manifest | 货运清单 | t:270 track:0.2 all rows c:30323c net like
+
+[INTERFACE/SKINS/SECURITYPASS.DTX]
+44,15.5,87,31.5 | SECURITY | 安全 | w:900 track:0.6 net plain ink:f03c40 it:120 all c:ee2a30 grow:0.05 z:1.05
+53,32.5,79,48.4 | PASS | 通行证 | w:900 net plain ink:f03c40 it:120 all c:ee2a30 grow:0.05 z:1.05
+
+[INTERFACE/SKINS/TICKET.DTX]
+10,3,74,13 | Stephens Railroad Co., Ltd. | 斯蒂芬斯铁路有限公司 | w:800 net ink:101418 it:130 all c:14181c grow:0.08 z:1.1
+6.2,24,66,37 | Through Single Fare | 直达单程票 | w:800 net plain ink:141008 it:150 all c:14100c grow:0.12 z:1.1
+
+[INTERFACE/SKINS/CREDITSINTRO1.DTX]
+15.5,8.4,34.2,17.6 | starring | 主演 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.95
+66.8,1.8,84.6,9.2 | a game by | 游戏制作 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.8
+8.8,26.8,41.4,37 | No One Lives | 无人 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.95 track:0.5
+13.4,37.6,36.8,47.4 | Forever 2 | 永生2 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.95
+58,26.8,89,37.4 | Cate Archer | 凯特·阿彻 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.8
+71,37.6,77,44.4 | is | 是 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.8
+13.8,52,36,62.2 | A Spy In | 间谍身陷 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.7
+5.2,62.8,45.2,73.6 | H.A.R.M.'s Way | H.A.R.M.之道 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.85
+83.7,51.6,90.4,58.8 | and | 与 | f:fun ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.9 l
+66.6,68.8,81.6,75.6 | presents | 联合呈献 | f:fun narrow:0.9 ink:c0000c it:170 all net grow:0.05 c:c0000c z:0.7
+
+[INTERFACE/SKINS/CREDITSINTRO4.DTX]
+12,10,90,50 | and introducing | 以及新人 | cut bg:000000 fill c:ffffff f:hand z:0.8
+
+# --- UNITY 总部 ---
+
+[TEX/UNITY/OOUNI004.DTX]
+27,86.5,47,93.5 | CHIEF | 长官 | w:900 net fit like z:1.15 track:0.3
+[TEX/UNITY/OOUNI013.DTX]
+24,33.5,81,41.5 | War Stories | 战争故事 | f:serif w:900 net fit like z:1.1 track:0.25
+33,42.5,72,50.5 | Company | 公司 | f:serif w:900 net fit like z:1.1 track:0.6
+30,54,74,59 | Incorporated 1901 | 成立于1901年 | f:serif w:900 net fit like z:1.2
+[TEX/UNITY/SIGNS/SUNI004.DTX]
+20,14.5,82,26.5 | MODERN | 现代 | f:serif w:700 net fit like z:1.1 track:0.6
+16.5,31.5,85,43 | GENETICS | 遗传学 | f:serif w:700 net fit like z:1.1 track:0.35
+11,55.5,36.5,65.5 | Vol. 1 | 第1卷 | f:serif w:700 net fit like z:1
+11,67,47,75 | CLONING | 克隆技术 | f:serif w:700 net fit like z:1
+[TEX/UNITY/SIGNS/SUNI005.DTX]
+8,31.8,90,37 | POPULAR | 大众 | f:serif w:900 net fit like z:1.2 track:0.4
+8,39,90,44.5 | SCIENCE | 科学 | f:serif w:900 net fit like z:1.1 track:0.4
+8,46,90,51.5 | GENETICS | 遗传学 | f:serif w:900 net fit like z:1.1
+[TEX/UNITY/SIGNS/SUNI007.DTX]
+44,6.5,88,15 | Introductory | 入门读物 | f:serif w:900 net fit like z:1.05 track:0.15
+35,16.5,97,25.5 | MAD SCIENCE | 疯狂科学 | f:serif w:900 net fit like z:1.1 track:0.3
+42.5,32.5,92,41 | ASTROPHYSICS | 天体物理学 | f:serif w:900 net fit like z:1.05
+44,45,89,62.5 | YOUR DEAR DEAR FRIEND | 你最最/亲爱的/朋友 | f:serif w:900 net fit like z:0.95 lines:3
+3,87.5,28.5,97.5 | SJ Runnels Inc. | SJ鲁内尔/公司 | f:serif w:900 net fit like:0 c:0c1c12 z:1.1
+71,92.5,98,97.5 | Vol 1 Issue 7 | 第1卷 第7期 | f:serif w:900 net fit like:0 c:1c2c30 z:1.1
+[TEX/UNITY/SIGNS/SUNI008.DTX]
+8,32,90,37.5 | POPULAR | 大众 | f:serif w:900 net fit like z:1.2 track:0.4
+8,39,90,44.5 | SCIENCE | 科学 | f:serif w:900 net fit like z:1.1 track:0.4
+8,45.8,90,51.5 | LIBRARY | 文库 | f:serif w:900 net fit like z:1.1 track:0.4
+
+[TEX/UNITY/SIGNS/SUNI011.DTX]
+19,8,85,15.3 | British Secret Service | 英国特工处 | f:serif w:900 net fit like z:1.1 track:0.35
+34,15.6,70,19.2 | HEREBY AWARDS | 特此授予 | w:700 net fit like z:1.1 track:0.2
+33.5,21.6,68.5,27.6 | Bruno Lawrie | 布鲁诺·劳里 | f:serif slant:0.18 net fit like c:262420 z:0.95
+23.5,31.8,77,45.4 | The certificate of achievement and bravery in Her Majesty's Secret Service. | 成就与英勇证书/表彰其为女王陛下的特工处/所作的贡献 | f:serif w:800 net fit like c:262420 z:0.92 lines:3
+37,49,62.5,51.6 | from 1939 to 1946 | 1939年至1946年 | f:serif w:800 net fit like c:262420 z:1.1
+[TEX/UNITY/SIGNS/SUNI022.DTX]
+19,8,85,15.3 | British Secret Service | 英国特工处 | f:serif w:900 net fit like z:1.1 track:0.35
+34,15.6,70,19.2 | HEREBY AWARDS | 特此授予 | w:700 net fit like z:1.1 track:0.2
+33,21.8,67.5,27.6 | Director Jones | 琼斯局长 | f:serif slant:0.18 net fit like c:262420 z:0.95
+23.5,31.8,77,45.4 | The certificate of achievement and bravery in Her Majesty's Secret Service. | 成就与英勇证书/表彰其为女王陛下的特工处/所作的贡献 | f:serif w:800 net fit like c:262420 z:0.92 lines:3
+37,49,62.5,51.6 | from 1939 to 1946 | 1939年至1946年 | f:serif w:800 net fit like c:262420 z:1.1
+
+[TEX/UNITY/SIGNS/SUNI012.DTX]
+19.5,24.3,81,31.6 | The Oath of Allegiance | 效忠誓词 | f:serif w:900 net fit like:0 c:1c2630 z:0.95 track:0.8
+22,33.2,43.8,36.3 | I SCOTT RICHARDSON | 本人斯科特·理查森 | f:serif w:700 net fit like:0 c:1c2630 z:1 l
+54,33.2,78,36.6 | Swear by Almighty God | 向全能的上帝宣誓： | f:brush bold:0.02 net fit like:0 c:1c2630 z:1 l
+22,37,78,40.2 | that I will be faithful and bear true allegiance to Her Majesty | 本人必将忠于女王伊丽莎白二世陛下、 | f:brush bold:0.02 net fit like:0 c:1c2630 z:1.05 l
+22,40.4,78,43.6 | Queen Elizabeth the Second, Her Heirs and Successors and that | 其子嗣及王位继承人，并竭诚效忠； | f:brush bold:0.02 net fit like:0 c:1c2630 z:1.05 l
+22,43.8,78,47 | I will as in duty bound honestly and faithfully defend Her | 本人必将恪尽职守，诚实忠勇， | f:brush bold:0.02 net fit like:0 c:1c2630 z:1.05 l
+22,47.2,78,50.4 | Majesty, Her Heirs and Successors, in Person, Crown and Dignity | 保卫女王陛下及其继承人之人身、 | f:brush bold:0.02 net fit like:0 c:1c2630 z:1.05 l
+22,50.6,78,53.8 | against all enemies and will observe and obey all orders of | 王冠与尊严，抵御一切敌人；并将遵从 | f:brush bold:0.02 net fit like:0 c:1c2630 z:1.05 l
+22,54,78,57.1 | Her Majesty, Her Heirs and Successors and of the Generals | 女王陛下及其继承人，以及本人之 | f:brush bold:0.02 net fit like:0 c:1c2630 z:1.05 l
+22,57.3,46,60.4 | and Officers set over me. | 上级将领与军官的一切命令。 | f:brush bold:0.02 net fit like:0 c:1c2630 z:1 l
+18.5,63.8,78.8,67 | Attested at ROMFORD on the TWENTYFIRST day of SEPTEMBER | 九月二十一日于罗姆福德见证宣誓 | f:brush bold:0.02 net fit like:0 c:1c2630 z:1 l track:0.25
+66.4,69.8,81.5,73 | Attesting Officer | 见证军官 | f:brush bold:0.02 net fit like:0 c:1c2630 z:1
+52.8,73.2,87.5,75 | ARMY CAREERS OFFICER FOR ESSEX. | 埃塞克斯郡陆军征募官 | f:serif w:800 net fit like:0 c:1c2630 z:1.15
+
+[TEX/UNITY/SIGNS/SUNI013.DTX]
+15.5,12.5,85.5,27 | Jim's School of Science | 吉姆科学学校 | f:serif w:900 arc:0.45 net fit like z:0.6 track:0.35
+39,21.6,62,27 | Honoring | 授予 | f:brush net fit like c:4a4a42 z:1
+27,28.4,74.5,32.4 | Dr. Otto M. Schenker | 奥托·M·申克博士 | net fit like z:1.05
+18,36.5,84,47.4 | Excellence in Scientific Research and Discovery | 表彰其在科学研究与发现中的/卓越成就 | f:serif w:900 net fit like z:1.05
+57,57.4,86,59.6 | Acting Under Secretary of Commerce | 商务部代理副部长 | f:serif w:700 net fit like c:4a4a42 z:1.15
+
+[TEX/UNITY/SIGNS/SUNI016.DTX]
+7,4.2,38,12.4 | Cafe | 餐厅 | f:brush net ink:0c1014 it:110 all c:101418 z:0.95 grow:0.05
+34,24.8,62,27.6 | ENTREES | 主菜 | w:800 net fit like z:1.1 track:0.3
+11,28.3,72,31.1 | Chipped Beef on Toast | 吐司配碎牛肉 | w:800 slant:0.18 l net fit like z:1.05
+11,31.6,72,34.4 | Grilled Cheese | 烤奶酪三明治 | w:800 slant:0.18 l net fit like z:1.05
+11,34.9,72,37.7 | Bacon and Eggs | 培根煎蛋 | w:800 slant:0.18 l net fit like z:1.05
+11,38.1,72,40.9 | Beef Stew | 炖牛肉 | w:800 slant:0.18 l net fit like z:1.05
+11,41.4,72,44.2 | Hot Dog Roll Up | 热狗卷 | w:800 slant:0.18 l net fit like z:1.05
+11,44.7,72,47.5 | Cheese Zombie | 奶酪僵尸包 | w:800 slant:0.18 l net fit like z:1.05
+11,48,72,50.8 | Salisbury Steak | 索尔兹伯里牛肉饼 | w:800 slant:0.18 l net fit like z:1.05
+11,51.3,72,54.1 | Macaroni and Cheese | 奶酪通心粉 | w:800 slant:0.18 l net fit like z:1.05
+31,57.6,66,60.6 | A La CARTE | 单点 | w:800 net fit like z:1.1 track:0.3
+11,61.1,72,63.9 | French Fries | 炸薯条 | w:800 slant:0.18 l net fit like z:1.05
+11,64.4,72,67.2 | Flavored Gelatin Snack | 风味果冻 | w:800 slant:0.18 l net fit like z:1.05
+11,67.7,72,70.5 | Beef Gravy | 牛肉浓汁 | w:800 slant:0.18 l net fit like z:1.05
+11,71,83,73.8 | Granny McNutt's Snickerdoodle | 麦克纳特奶奶肉桂曲奇 | w:800 slant:0.18 l net fit like z:1.05
+37,77.4,62,80.2 | DRINKS | 饮品 | w:800 slant:0.18 net fit like z:1.1 track:0.3
+11,80.7,72,83.5 | Soda | 汽水 | w:800 slant:0.18 l net fit like z:1.05
+11,84,72,86.8 | Coffee | 咖啡 | w:800 slant:0.18 l net fit like z:1.05
+11,87.2,72,90 | Tea | 茶 | w:800 slant:0.18 l net fit like z:1.05
+11,90.5,72,93.3 | Milk | 牛奶 | w:800 slant:0.18 l net fit like z:1.05
+
+[TEX/UNITY/SIGNS/SUNI018.DTX]
+8,10.5,95,20 | LUNCH SPECIALS | 午餐特价 | f:pen net fit like z:1.15 track:0.5
+6,35,83,44.5 | BLT Sandwich | 培根生菜番茄三明治 | f:pen net fit like z:1
+10,50,95,61.5 | Turkey Tetrazzini | 奶酪火鸡面 | f:pen net fit like z:0.9 track:0.2
+9,69,84,81 | Fruit Cocktail | 什锦水果 | f:pen net fit like z:0.9 track:0.4
+[TEX/UNITY/SIGNS/SUNI019.DTX]
+9,6.5,91,27.5 | In Case Of Fire Elevators Are Out Of Service | 发生火灾时/电梯将/停止运行 | w:800 net fit like z:0.86
+27,86.5,72,93.5 | Use Exit | 请走安全出口 | w:800 net fit like z:0.95
+[TEX/UNITY/SIGNS/SUNI020.DTX]
+20,44,82,55.5 | PUSH | 按钮 | w:900 net fit a:0 z:1.05 track:0.5 e:-0.05
+
+# --- 俄亥俄州 ---
+
+[TEX/OHIO/MOOHI036.DTX]
+11,79.8,27.5,86.2 | U. S. | 美国 | w:900 net fit z:1.05 track:0.3 a:0 e:-0.05
+11,87.5,27.5,93.8 | MAIL | 邮政 | w:900 net fit z:1.05 track:0.3 a:0 e:-0.05
+[TEX/OHIO/MOOHI037.DTX]
+6,88.2,32,92 | UNITED STATES | 美国 | w:900 net fit z:0.98 track:0.6 a:0 e:-0.05
+10.5,92.2,27.5,96 | MAILBOX | 邮箱 | w:900 net fit z:0.98 track:0.6 a:0 e:-0.05
+[TEX/OHIO/MOOHI038.DTX]
+9,67,29,73.8 | U. S. | 美国 | w:900 net fit z:1.05 track:0.4 a:0 e:-0.05
+9,75,29,81.5 | MAIL | 邮政 | w:900 net fit z:1.05 track:0.4 a:0 e:-0.05
+7.2,85.5,28.2,91.3 | RUNNELS | 鲁内尔 | w:900 net fit like z:1.05
+[TEX/OHIO/MOOHI039.DTX]
+8,59.5,30.5,67 | U. S. | 美国 | w:900 net fit z:1.05 track:0.5 a:0 e:-0.05
+8,68.5,30.5,76 | MAIL | 邮政 | w:900 net fit z:1.05 track:0.5 a:0 e:-0.05
+7.5,84,29.5,89.6 | S. LEE | S·李 | w:900 net fit like z:1
+[TEX/OHIO/MOOHI040.DTX]
+9.5,62.5,29.5,70 | U. S. | 美国 | w:900 net fit z:1.05 track:0.5 a:0 e:-0.05
+9.5,73,29.5,81 | MAIL | 邮政 | w:900 net fit z:1.05 track:0.5 a:0 e:-0.05
+[TEX/OHIO/OOOHI007.DTX]
+14,4.5,84.5,13.5 | How To Pick Up | 如何搭讪 | w:800 net fit like z:1 track:0.35
+38,21.5,85,33 | CLASSY | 时髦 | w:900 net fit like z:1.15 track:0.3
+38,35,85,46 | CHICKS | 辣妹 | w:900 net fit like z:1.15 track:0.3
+54,53,66,62 | By | 著 | w:900 c:2a5fa8 net fit like z:0.9
+33.5,63,86,71.5 | Steven Lee | 史蒂文·李 | w:900 net fit like z:1
+33.5,73.5,86,78 | World Renowned Author | 世界知名作家 | w:900 net fit like z:1.15
+18,87.5,83,96 | GOLD EDITION | 黄金典藏版 | w:900 net fit like z:1
+4.3,14,8.4,86 | HOW TO PICK UP CLASSY CHICKS | 如何搭讪时髦辣妹 | t:90 w:900 net fit like z:1.1
+[TEX/OHIO/OOOHI008.DTX]
+17.5,11,81.5,28 | GROOVE | 律动 | f:groovy bold:0.02 net ink:ffffff it:120 all c:ffffff z:1.15 track:0.5
+37,34.5,80.5,43.5 | SWINGIN | 摇摆 | f:groovy bold:0.02 net ink:ffffff it:120 all c:ffffff z:1.1 track:0.7
+50,46.5,67,56.5 | 60S | 60年代 | f:groovy bold:0.02 net ink:ffffff it:120 all c:ffffff z:0.75
+2.3,18.5,8.6,81 | GROOVE MAGAZINE | 律动杂志 | t:90 f:groovy bold:0.015 net ink:ffffff it:140 all c:ffffff z:1.15 track:0.6
+[TEX/OHIO/OOOHI009.DTX]
+44,14.5,82,24 | BECOME | 十招 | w:900 net fit like z:1.15 track:0.4
+59,26,67,34.5 | A | 轻松 | w:900 net fit like z:1.25 track:0.4 max:3 dy:0.3
+39.5,36.5,86.5,45.5 | SUPERSPY | 成为 | w:900 net fit like z:1.15 track:0.4 dy:0.45
+52,48,74,57.5 | IN 10 | 超级 | w:900 net fit like z:1.15 track:0.4 dy:0.6 max:2
+51,59,75,69 | EASY | 间谍 | w:900 net fit like z:1.15 track:0.4 dy:0.75 max:2
+49,71,77.5,80.5 | STEPS |  | f:deco net fit like
+22,87.5,82,85,82.5,89.8,23,93.2 | No. 1 Best Seller | 畅销书冠军 | w:900 net plain ink:ffffff it:110 all c:fff4ec z:1.1 track:0.2
+41,95.5,85.5,98.8 | Written By S.J. Runnels | S.J.鲁内尔 著 | w:900 net fit like z:1.2
+4,12.5,8.8,84 | BECOME A SUPERSPY IN 10 EASY STEPS | 十招轻松成为超级间谍 | t:270 w:900 net fit like z:1.1
+
+[TEX/OHIO/OWOHI029.DTX]
+5,1.6,95,4.2 | Ohio's Favorite Doublewide Dealer | 俄亥俄州最受欢迎的双宽拖车房经销商 | w:800 slant:0.18 net fit like z:1
+20,8.6,74.5,15.8 | MULKEY | 马尔基 | f:groovy net fit like z:1.05 track:0.1
+76,11.8,99,15.8 | Brand | 品牌 | f:brush net fit like z:1.1
+33.5,17.6,91,21 | DOUBLEWIDE | 双宽拖车房 | w:900 net fit like z:1.05 track:0.15
+52.5,21.8,98.5,25.4 | Special Edition | 特别版 | f:brush net fit like z:1.05 track:0.3
+33,28,79,31 | ...more comfort | ……更舒适 | w:800 l net fit like z:1.05
+33,32,94,35 | ...more convenience | ……更便利 | w:800 l net fit like z:1.05
+33,35.8,71,38.8 | ...more style | ……更时尚 | w:800 l net fit like z:1.05
+33,39.6,96,42.6 | ...more dependability | ……更可靠 | w:800 l net fit like z:1.05
+4,55.2,34,59.6 | Featuring | 配备 | f:brush l net fit like z:0.95
+4,59.6,96,62.5 | woodesque paneling, big kitchen, | 仿木镶板、大厨房、 | w:800 l net fit like z:1.05
+4,62.8,96,65.6 | authentic faux fireplace, electricity, | 正宗假壁炉、供电、 | w:800 l net fit like z:1.05
+4,65.8,80,68.6 | indoor plumbing, and more! | 室内管道，还有更多！ | w:800 l net fit like z:1.05
+2,71.2,99,74.4 | If it isn't a Mulkey, It isn't a Doublewide! | 不是马尔基，就不算双宽拖车房！ | f:brush net fit like z:0.95 max:0.92 narrow:0.7
+
+[TEX/OHIO/OWOHI031.DTX]
+6,3.6,86,9.8 | THE JADE HAMSTER | 翡翠仓鼠 | w:900 track:0.55 net fit like z:0.95
+86.5,7.2,95,10 | IN | 主演 | w:900 net fit like z:1.2
+19.5,51,81.5,52.9 | MONOLITH PICTURES PRESENTS | 巨石影业出品 | w:800 net fit like z:1.2 track:0.5
+10,53.2,94,60.4 | "KUNG FU SPY | “功夫特工 | f:brush net fit like z:1.15 track:0.15
+28,60.8,90,68.4 | OF FURY" | 怒火” | f:brush net fit like z:1.1 track:0.3
+31,68.8,64,70.4 | a film by Craig Hubbard | 克雷格·哈伯德作品 | net fit like z:1.15
+15,70.5,81,72.1 | starring THE JADE HAMSTER, and Akika Tanaka | 主演：翡翠仓鼠、田中明香 | net fit like z:1.15
+15,72.3,81,73.9 | Directed by Craig Hubbard, Produced by Monolith | 导演：克雷格·哈伯德　制作：Monolith | net fit like z:1.15
+
+[TEX/OHIO/SIGNS/SOHI003.DTX]
+11,21.4,90,27 | LAUNDRY | 洗 衣 | w:900 net fit like z:1.05 track:0.3
+25,27.2,76,32.4 | ROOM | 房 | w:900 net fit like z:1.1
+[TEX/OHIO/SIGNS/SOHI005.DTX]
+5.5,7.5,95.5,22.5 | MANAGER'S OFFICE | 经理办公室 | w:900 net fit like z:1.05 track:0.15
+19,32,79.5,39.5 | BUSINESS HOURS: | 营业时间： | w:800 net fit like z:1.05 track:0.2
+5.5,41,93,49 | Mon - Fri 10:00am to 2:00pm | 周一至周五 上午10:00至下午2:00 | w:800 net fit like z:1
+25,50.5,74,58 | Sat/Sun Closed | 周六、周日休息 | w:800 net fit like z:1
+18.5,68.5,80,84.5 | Weekly and Monthly Rates | 可按周、/按月计租 | w:800 net fit like z:1.05
+5.5,88.8,60.5,93.6 | Make rent checks out to | 租金支票抬头请写 | w:800 net fit like z:1.1 track:0.1
+63,86.5,93,96 | Johnny Joe | 约翰尼·乔 | f:brush net fit like z:0.9
+
+# --- 武器 ---
+
+[GUNS/SKINS_PV/CROSSBOW.DTX]
+14,90.2,37.8,94.6 | TORPEDO | 鱼雷 | w:900 net fit like z:1.05 track:1
+14,94.6,37.8,97.8 | SX9000 RECURVE | SX9000反曲弩 | w:800 net fit like z:1.05
+[GUNS/SKINS_PV/SLEEP.DTX]
+7.5,59.5,36,70 | GRENADE HAND GAS SLEEP | 手榴弹/催眠瓦斯 | w:800 net fit like z:1.05
+7.5,79.8,37,89.4 | WARNING NEVER USE IN A CONFINED OR OPEN SPACE | 警告/严禁在封闭或/开阔空间使用 | w:800 net fit like z:1.05 lines:3
+[GUNS/SKINS_PV/TAZER.DTX]
+12.5,22,24.5,18.6,25.5,24.5,16,28 | EYE | 电眼 | f:groovy bold:0.03 net ink:0a0a12 it:62 all d:0.1 c:0a0a12 o:98a4bc,0.02 z:1
+25.8,31.8,43,28.6,44,34.6,26.6,38.2 | SHOCK | 冲击 | f:groovy bold:0.03 net ink:0a0a12 it:62 all d:0.1 c:0a0a12 o:98a4bc,0.02 z:1 track:0.3
+[GUNS/SKINS_PV/WELDER.DTX]
+9,36,32,51.5 | Hair Spray |  | net ink:981c30,f0ecec it:75 all d:0.03 shape:8.7,35.3,31.4,35.3,31.4,48.8,8.7,48.8
+9.5,36,20.5,43.6 | Hair | 发 | f:marker keep c:a01a30 s:f2eeee,0.06,0.05,0.01,1 bold:0.025 z:1.1
+19.5,43.2,30.5,50.8 | Spray | 胶 | f:marker keep c:a01a30 s:f2eeee,0.06,0.05,0.01,1 bold:0.025 z:1.1
+
+# --- 道具 ---
+
+[PROPS/SKINS/CISUITCASE.DTX]
+81.3,25.6,19,2.7 | INSPECTED | 已检查 | r:55 w:900 net plain ink:141c28 it:120 all c:18202c z:1.1 track:0.5
+[PROPS/SKINS/GENCAN1.DTX]
+23.5,29.5,98,43 | HUBBARD'S | 哈伯德 | w:900 net ink:e8e8e4,101820 it:115 all c:eceae4 o:141c20,0.06 grow:0.05 z:1.1 track:0.35
+7,27.5,18.5,97.5 | TOMATO PASTE | 番茄酱 | t:90 w:900 net ink:c88038,201810 it:110 all c:d08a3c o:1c1410,0.06 z:1.05 track:0.6
+51,85,77.5,95 | PURE | 纯正 | w:900 net ink:e8e8e4,141410 it:105 all c:e8e4da o:181410,0.07 z:1.05 track:0.25
+[PROPS/SKINS/GENCAN2.DTX]
+11,16,48.5,27 | Oriental | 东方 | w:800 slant:0.2 net fit like z:1.1 track:0.3
+14,29.5,43,40.5 | TUNA | 金枪鱼 | w:900 slant:0.2 net fit like z:1
+[PROPS/SKINS/GENCHEESE1.DTX, PROPS/SKINS/GENCHEESE3.DTX]
+32,37,67,42.6 | SINCE 1667 | 始于1667年 | f:serif w:900 net fit like z:1.05
+26.5,45,73.5,53 | SAULSBERRY | 索尔斯伯里 | f:serif w:900 net fit like z:1.05
+35.5,55.8,64.5,63 | CHEESE | 奶酪 | f:serif w:900 net fit like z:1.15 track:0.4
+[PROPS/SKINS/GENCHEESE2.DTX]
+0,14.5,30,29.5 | (CH)EESE | 奶酪 | f:serif w:900 net fit like z:0.9 track:0
+[PROPS/SKINS/GENCIGBOX.DTX]
+10,21,53,35.5 | GROOVE | 律动 | f:groovy bold:0.02 net ink:ffffff,c02838 it:95 all c:fff6f4 o:b82434,0.07 z:1.1 track:0.4
+16,43.5,51.5,51.5 | King Size | 特大装 | f:groovy net fit like z:1.05
+10.5,80.8,25,87.2 | Smg | 5毫克 | f:groovy net fit like z:0.9
+66.5,25.5,78,64.5 | GROOVE | 律动 | t:270 f:groovy bold:0.02 net ink:ffffff,c02838 it:95 all c:fff6f4 o:b82434,0.07 z:1.05 track:0.5
+86.5,63,94.5,88.5 | GROOVE | 律动 | t:90 f:groovy bold:0.02 net ink:ffffff,c02838 it:95 all c:fff6f4 o:b82434,0.07 z:1.05 track:0.5
+[PROPS/SKINS/GENCLEAVER.DTX]
+44,52,78,56 | Tanaka Brand | 田中牌 | w:900 net fit like z:1.2 track:0.3
+48.5,56.8,75,60.4 | made in Japan | 日本制造 | w:900 net fit like z:1.2
+[PROPS/SKINS/GENFLOUR.DTX, PROPS/SKINS/GENFLOUR2.DTX]
+13,14.5,88,24 | All Purpose Flour | 通用面粉 | f:serif w:900 net ink:f0e8e0,500c14 it:62 all c:f6eee6 s:480a12,0.05,0.05,0.03,0.8 z:1.1 track:0.4
+33,61,71,41,73,54,32,74.5 | ACKLEY | 阿克利 | w:900 net solid c:f4f2f8 o:28285c,0.07 z:1.08
+33.5,45.5,58,40.5,59,44,34,49.5 | Since 1847 | 始于1847年 | w:900 net ink:28305c it:105 all c:28305c z:1.05
+19,91.5,81,98 | NET WT. 2 LBS. (907 g.) | 净重2磅（907克） | f:serif w:900 net ink:181410 it:130 all c:221c1a z:1.05
+[PROPS/SKINS/GENLAVADRUM.DTX]
+13.5,53,34.5,63 | WARNING: THIS IS NOT REAL LAVA | 警告：/这不是/真熔岩 | f:serif w:900 net fit like:0 c:160e0a z:1.1
+8.5,70.5,40.5,78 | DO NOT STORE ABOVE 343.15 K | 请勿存放于/343.15 K以上环境 | f:serif w:900 net fit like:0 c:160e0a z:1.05
+60.5,69,91,79 | ARTIFICIAL LAVA CO. | 人造熔岩/公司 | f:serif w:900 net fit like:0 c:160e0a z:1.1
+12,89,36.5,92.5 | DO NOT EAT | 请勿食用 | f:serif w:900 net fit like:0 c:160e0a z:1.3
+[PROPS/SKINS/GENMATCHBOOK1.DTX]
+35,7,68.5,17 | AMIGO | 阿米戈 | w:900 net fit like z:1.05
+[PROPS/SKINS/GENSPKRPHONE1.DTX, PROPS/SKINS/GENSPKRPHONE2.DTX]
+10.3,87,16.3,90.2 | VOL | 音量 | w:800 net fit like z:1.1
+18.4,87,23.6,90.2 | ON | 开 | w:800 net fit like z:1.1
+24.8,87,30.8,90.2 | OFF | 关 | w:800 net fit like z:1.1
+[PROPS/SKINS/GENVMACHINE1.DTX]
+22,7.2,37.2,9.4 | REFRESHING | 清爽怡人 | f:serif w:500 net fit like z:1.15
+23,17.7,45.2,20.8 | SODA POP | 苏打汽水 | f:serif w:900 net fit like z:1.1 track:0.2
+23.6,62.8,45,65.2 | ICE COLD | 冰爽 | w:800 net fit like z:1.2 track:1.2
+[PROPS/SKINS/GENWINE1.DTX, PROPS/SKINS/GENWINE2.DTX]
+4.5,46.2,52.8,52 | SJ RUNNELS | SJ鲁内尔 | f:serif w:900 net plain ink:101018 it:150 all c:14141c z:1.1 track:0.2
+30,64.5,53,71.5 | CABERNET MERLOT | 赤霞珠/梅洛 | w:900 net plain ink:101018 it:150 all c:14141c z:1.05
+8.5,88.5,49.5,94.5 | VINYARDS | 酒庄 | f:serif w:900 net plain ink:101018 it:150 all c:14141c z:1.1 track:0.7
+[PROPS/SKINS/IIDOSSIER.DTX]
+83.5,62.5,93,97.5 | TOP SECRET | 绝密 | t:90 w:900 net fit like z:1.1 track:0.5
+[PROPS/SKINS/IIFILEFOLDER1.DTX]
+65.8,45,28,4.4 | CLASSIFIED | 机密 | r:4 track:0.9 w:900 tight net like z:1.6
+[PROPS/SKINS/IILETTER1.DTX]
+34,19,47,6 | CLASSIFIED | 机密 | r:16 track:0.9 w:900 tight net like z:1.6
+[PROPS/SKINS/INBAGSPICEG2.DTX, PROPS/SKINS/INBAGSPICEO2.DTX, PROPS/SKINS/INBAGSPICER2.DTX, PROPS/SKINS/INBAGSPICEW2.DTX, PROPS/SKINS/INBAGSPICEY2.DTX]
+16,64.5,39.5,84.5 | GOLD BRAND | 黄金/牌 | f:serif w:900 net fit like z:0.95
+62,64.5,85.5,84.5 | GOLD BRAND | 黄金/牌 | f:serif w:900 net fit like z:0.95
+[PROPS/SKINS/INCAN1.DTX]
+10.5,25.5,41.5,11.5,42.8,20.5,13,35 | LYCHEES | 荔枝 | w:900 net ink:f8f4ec,5c1c14 it:85 all c:fbf6ee s:4c1410,0.06,0.05,0.02,0.9 z:1.1 track:0.5
+[PROPS/SKINS/INNEWSSTAND.DTX]
+37.5,78,51,85.8 | The New Delhi Times | 新德里/时报 | f:serif w:900 net fit like z:1.05
+39,85.8,51,88.4 | SOLD HERE | 在此有售 | w:900 net fit like z:1.15
+[PROPS/SKINS/INWPOSTER.DTX]
+3,7,84,23 | WANTED | 通缉 | f:serif w:900 net fit like z:1.05 track:1
+22,69.5,64,80 | REWARD | 悬赏 | f:serif w:900 net fit like z:1.05 track:0.9
+[PROPS/SKINS/JPPOST.DTX]
+72.5,26,90,31.6 | POST | 邮政 | w:900 net fit like z:1.1 track:0.4
+[PROPS/SKINS/JPVMACHINE1.DTX]
+34,9.4,41,11.5 | Drink | 请喝 | f:serif w:800 net fit like z:1.1
+25.6,11.3,42.2,19.4 | Fizzi Soda | 菲兹/苏打水 | f:serif w:900 net fit like z:1.05
+73.5,10,84.5,13 | Drink | 请喝 | f:serif w:800 net fit like z:1.1
+61,12.6,86,24.6 | Fizzi Soda | 菲兹/苏打水 | f:serif w:900 net fit like z:1.05
+[PROPS/SKINS/OHBATTERY.DTX]
+17.5,5.5,33.5,53.5 | BATTERY | 电池 | t:270 w:900 net fit like z:0.95 track:0.8
+[PROPS/SKINS/OHCAN1.DTX]
+20,12.5,38,25 | CRISPY | 爽脆 | f:serif w:700 net fit like:0 c:dcdca0 c2:7c8850 z:1.05
+9.5,27,49.5,40 | SAUERKRAUT | 酸菜 | f:serif w:700 net fit like:0 c:dcdca0 c2:7c8850 z:1.1 track:0.4
+[PROPS/SKINS/OHCAN2.DTX]
+8.5,9,49,21 | Tomato | 番茄 | w:900 net ink:6c2018,f8f0e8 it:90 all c:66201a o:f6eee6,0.07 z:1.05 track:0.4
+14,22,43.5,35 | Soup | 浓汤 | w:900 net ink:6c2018,f8f0e8 it:90 all c:66201a o:f6eee6,0.07 z:1.05 track:0.2
+[PROPS/SKINS/PUBANDAGE.DTX]
+3.5,4,57.5,26 | First | 急救 | w:900 net ink:d8e4d8,1c1814 it:95 all c:d8e4d8 o:1a1814,0.05 z:1 track:0.2
+2.5,28,35.5,46 | Aid | 用品 | w:900 net ink:d8e4d8,1c1814 it:95 all c:d8e4d8 o:1a1814,0.05 z:0.95
+91.5,13,98.8,46.5 | FIRST | 急救用品 | t:270 m w:900 net ink:d8e4d8,1c1814 it:95 all c:d8e4d8 o:1a1814,0.05 z:1
+84,27,91,46.5 | AID |  | net ink:d8e4d8,1c1814 it:95 all
+[PROPS/SKINS/PUFIRSTAID.DTX]
+16.5,48,61,57 | FIRST AID | 急救箱 | w:900 net fit like z:1.1 track:0.4
+4.5,89,74,96 | FOR EMERGENCY USE ONLY | 仅供紧急情况使用 | w:800 net fit like z:1.1 track:0.2
+[PROPS/SKINS/PUMANUAL.DTX]
+14,18.5,50,42 | SPY TRAINING MANUAL | 间谍/训练手册 | w:700 net fit like z:1.05
+14.5,56,50,71.5 | Become a Better Spy in 7 Easy Steps | 轻松七步/成为更优秀的间谍 | w:500 net fit like z:1
+69,7.5,74.3,68 | SPY TRAINING MANUAL | 间谍训练手册 | t:90 v w:700 net fit like z:1.1 track:0.3
+[PROPS/SKINS/SICAN2.DTX]
+10.5,48.5,45,53.5 | EMERGENCY RATION | 应急口粮 | w:900 net fit like z:1.15 track:0.2
+[PROPS/SKINS/SICAN5.DTX]
+42,8.5,52,45.5 | STURGEON | 鲟鱼 | t:90 w:900 net fit like z:1.05 track:0.8
+[PROPS/SKINS/SISUGAR1.DTX]
+11.5,75.5,43.5,88.5 | russian sugar | 俄罗斯/白糖 | f:serif w:800 net fit like z:1
+58.5,75.5,91.5,88.5 | russian sugar | 俄罗斯/白糖 | f:serif w:800 net fit like z:1
+[PROPS/SKINS/SIVMACHINE.DTX]
+22.3,14.8,37,19.4 | SODA | 苏打水 | f:serif w:900 net fit like z:1.05
+76,53,23,6.6 | SODA | 苏打水 | r:-21 f:serif w:900 net fit like z:1.05
+[PROPS/SKINS/UBCCATALOG.DTX]
+11.5,9.5,53,14.8 | SUPERCOMPUTER | 超级计算机 | w:800 net fit like z:1.1 track:0.2
+9,15.8,55.5,22.4 | PRODUCT CATALOG | 产品目录 | w:800 net fit like z:1.1 track:0.4
+19.5,25.2,43,29 | FIRST EDITION | 第一版 | w:800 net fit like z:1.15 track:0.3
+65.2,8.5,70.4,46 | SUPERCOMPUTER | 超级计算机 | t:90 v w:800 net fit like z:1 track:0.3
+71,8.5,76.8,50.2 | PRODUCT CATALOG | 产品目录 | t:90 v w:800 net fit like z:1 track:0.5
+72.6,51.5,75.4,72 | FIRST EDITION | 第一版 | t:90 v w:800 net fit like z:1 track:0.5
+[PROPS/SKINS/UBCMANUAL.DTX]
+11,9,51.5,13.2 | SUPERCOMPUTER | 超级计算机 | w:800 net fit like z:1.15 track:0.2
+8,20,53.5,25 | OWNER'S MANUAL | 用户手册 | w:800 net fit like z:1.15 track:0.5
+14.5,27.3,46.5,30.8 | BASIC OPERATION | 基本操作 | w:800 net fit like z:1.2 track:0.3
+66.2,7.5,69.8,47.5 | SUPERCOMPUTER | 超级计算机 | t:90 v w:800 net fit like z:1.1 track:0.4
+71.4,43,74.4,73 | OWNER'S MANUAL | 用户手册 | t:90 v w:800 net fit like z:1.1 track:0.4
+74.6,43,76.8,64.5 | BASIC OPERATION | 基本操作 | t:90 v w:800 net fit like z:1.1 track:0.3
+[PROPS/SKINS/UBCMANUAL2.DTX]
+11,9,51.5,13.2 | SUPERCOMPUTER | 超级计算机 | w:800 net fit like z:1.15 track:0.2
+8,20,53.5,25 | OWNER'S MANUAL | 用户手册 | w:800 net fit like z:1.15 track:0.5
+17.5,26.8,43.5,30.8 | ADDENDUM | 补充说明 | w:800 net fit like z:1.15 track:0.2
+67,9,69.8,36.8 | SUPERCOMPUTER | 超级计算机 | t:90 v w:800 net fit like z:1.1 track:0.4
+71,33.5,73.2,54.5 | OWNER'S MANUAL | 用户手册 | t:90 v w:800 net fit like z:1.1 track:0.3
+73.3,33.5,75.6,47.5 | ADDENDUM | 补充说明 | t:90 v w:800 net fit like z:1.1 track:0.1
+[PROPS/SKINS/UBREQUEST.DTX]
+15.5,6.8,58,13 | REQUEST FORM | 申请表 | w:800 net fit like z:1.1 track:0.5
+
+# --- UNITY 总部（宽图） ---
+
+[TEX/UNITY/SIGNS/POWER-OFF.DTX]
+12,19,87,42 | POWER | 电源 | w:800 net fit like z:1 track:0.5
+5,53,93,76.5 | OFFLINE | 已断开 | w:800 net fit like z:1 track:0.3
+[TEX/UNITY/SIGNS/POWER-ON.DTX]
+12,19,87,42 | POWER | 电源 | w:800 net fit like z:1 track:0.5
+11,53,89,76.5 | ONLINE | 已接通 | w:800 net fit like z:1 track:0.3
+[TEX/UNITY/SIGNS/RUSSIA.DTX]
+28,43,51.5,52 | RUSSIA | 俄国 | f:pen net fit like z:1.15 track:1
+[TEX/UNITY/SIGNS/SECURITYOFFICE.DTX]
+4.5,33,96.5,68 | SECURITY OFFICE | 保安室 | w:900 net fit c:c9cfd5 o:454b52,0.045 e:-0.04 z:1.1 track:1
+[TEX/UNITY/SIGNS/SUNI014.DTX]
+13,2.5,62.5,10 | Periodic Table of the Elements | 元素周期表 | w:900 net fit like z:1.05 track:0.5 l
+[TEX/UNITY/SIGNS/SUNI015.DTX]
+9.5,15.5,92,30.5 | CAFETERIA HOURS | 食堂开放时间 | w:900 net fit like z:1.05 track:0.3
+10,46.5,93.5,59 | Breakfast 7:00am to 11:00am | 早餐　上午7:00至11:00 | w:900 l net fit like z:0.95
+10,63.5,93.5,76 | Lunch 11:30am to 2:30pm | 午餐　上午11:30至下午2:30 | w:900 l net fit like z:0.95
+
+# --- 俄亥俄州（宽图） ---
+
+[TEX/OHIO/MOOHI043.DTX]
+30.5,22,70,56 | AKRON | 阿克伦 | w:900 net fit like z:0.75 track:0.05
+[TEX/OHIO/OOOHI006.DTX]
+24,24,76.5,50 | ZEPHYR | 和风 | w:900 slant:0.15 net fit like z:1.15 track:0.5
+24,52,78,63.5 | PROFESSIONAL | 专业版 | w:900 slant:0.15 net fit like z:1.05 track:0.8
+[TEX/OHIO/OOOHI016.DTX]
+17.5,8.8,40.5,4.2,41,9.6,18.5,14 | REFRESHMENTS | 茶点饮料 | w:900 net fit like c:56642c z:1.1 track:0.4
+[TEX/OHIO/SIGNS/SOHI001.DTX]
+16.5,3.8,87.5,10 | Double the space, double the luxury, double the FUN! | 双倍空间，双倍奢华，双倍乐趣！ | w:900 slant:0.18 net fit like z:1
+12.5,27,29,53 | NEW MODEL OPEN | 新款/样板房/现已开放 | w:900 net fit like z:0.95 lines:3
+45,12.5,74,28 | MULKEY | 马尔基 | f:groovy net fit like z:1
+75.5,18,91,28 | Brand | 品牌 | f:brush net fit like z:1
+48.5,30.5,85.5,39.5 | DOUBLEWIDE | 双宽拖车房 | w:900 net fit like z:1 track:0.15
+43.5,43.5,89,51.8 | New Show Homes Available NOW! | 全新样板房，现已开放！ | f:brush net fit like z:0.95
+25.5,94,73.5,99.6 | If it isn't a Mulkey, It isn't a Doublewide! | 不是马尔基，就不算双宽拖车房！ | f:brush net fit like z:0.95
+[TEX/OHIO/SIGNS/SOHI004.DTX]
+4,18,28.5,85 | NO | 已 | f:serif r w:900 net fit like z:0.85
+31.5,15,94,87 | Vacancy | 客满 | f:brush net fit like z:0.8 track:0.4
+[TEX/OHIO/SIGNS/SOHI006.DTX]
+4,12,66,85 | Serenity Valley | 宁静谷 | f:brush bold:0.015 net ink:e8e4dc,40362c it:85 all c:ebe7de s:3a3228,0.045,0.045,0.02,0.9 z:0.72
+[TEX/OHIO/SIGNS/SOHI007.DTX]
+8,29.5,64,50 | MONTHLY | 按月计 | w:900 net fit like z:0.95 track:0.25 l
+52,52,76,73 | RAT |  | net ink:b04a4a it:85 all
+73,69.5,84,92 | E |  | net ink:b04a4a it:85 all
+80,78,99,93.5 | S |  | net ink:b04a4a it:85 all
+90,82.5,13,19 | S | 租 | r:-24 keep w:900 c:b04c4c a:0.9
+[TEX/OHIO/SIGNS/SOHI008.DTX, TEX/OHIO/SIGNS/SOHI009.DTX]
+3,22,98,81 | TRAILER COURT | 拖车公园 | w:700 net fit like z:0.9 track:0.4
+
+# --- 印度 ---
+
+[TEX/INDIA/OOIND013.DTX]
+5.5,20,95,81 | POPCORN | 爆米花 | f:serif w:900 net fit like z:1.05 track:1.2
+[TEX/INDIA/SIGNS/SIND001.DTX]
+4,18,53.5,76 | PARACK GOODS AND SERVICES | 帕拉克商品与服务 | w:900 net fit like z:1.1 track:0.6
+[TEX/INDIA/SIGNS/SIND002.DTX]
+31.5,18,72.5,78 | FOOD "CLOTHES" MARKET | 食品“服装”市场 | w:900 net fit like z:1.1 track:0.6
+[TEX/INDIA/SIGNS/SIND003.DTX]
+3,18,29,78 | IMMIRI PAR JAB | 伊米里·帕尔贾布 | w:900 net fit like z:1.05 track:0.2
+[TEX/INDIA/SIGNS/SIND004.DTX]
+14,1,80,24 | PUUN | 普/恩 | w:900 net fit like z:0.62
+14,29,80,51 | JAAB | 贾/布 | w:900 net fit like z:0.62
+14,57,80,79 | DELI | 熟/食 | w:900 net fit like z:0.62
+14,84,80,97 | CO | 店 | w:900 net fit like z:0.62
+
+[TEX/INDIA/SIGNS/SIND005.DTX]
+14,1,86,19 | MAHIR | 马/希/尔 | w:900 net fit like z:0.8
+14,21,86,38.5 | DRESS | 服/装 | w:900 net fit like z:0.62
+14,42,86,52 | AND | 与 | w:900 net fit like z:0.62
+14,55.5,86,73 | DANDY | 时/髦 | w:900 net fit like z:0.62
+14,76,86,97 | SMOKES | 烟/草 | w:900 net fit like z:0.62
+
+[TEX/INDIA/SIGNS/SIND008.DTX]
+5.5,20.5,96,47.5 | KRAZY HAKIM'S | 疯狂哈基姆 | w:900 slant:0.12 net fit like z:0.95 track:0.25
+20,52,84,71.5 | SNAKE SHACK | 蛇　屋 | f:deco net fit like z:0.75
+9.5,72.5,90.5,81.5 | MANY ANGRY SNAKES FOR SHOWING | 大批暴躁毒蛇供您观赏 | w:800 net fit like z:1.05 track:0.45
+5.5,85.5,45.5,91 | BASKETS NOT INCLUDED | 不含篮子 | w:800 net fit like z:1.2 track:0.6 l
+[TEX/INDIA/SIGNS/SIND009.DTX]
+35.5,11,62.5,17 | PHONE 8675309 | 电话 8675309 | f:serif w:900 net fit like z:1.05
+2.5,20.5,97,40 | Restaurant Enjoyment | 享受餐厅 | f:serif w:900 net fit like z:0.95 track:0.9
+25.5,69.5,73,76 | ORGANIC SQUIRREL MEAT | 有机松鼠肉 | w:600 net fit like z:1.1 track:0.9
+12.5,78.5,91.5,87 | GOOD FOOD AVAILABLE HERE | 本店供应美味佳肴 | w:900 net fit like z:1.1 track:0.5
+[TEX/INDIA/SIGNS/SIND011.DTX]
+7,29,48,39 | JAIPUR | 斋浦尔 | f:deco l net fit like z:1.05 track:0.35
+6,42,53,52.5 | JODPHUR | 焦特布尔 | f:deco l net fit like z:1.05 track:0.2
+5.5,56,73,65.5 | Shree GANGANAGAR | 斯里甘加讷格尔 | f:deco l net fit like z:1.05 track:0.2
+7.5,71.5,58,81.5 | JAISALMER | 杰伊瑟尔梅尔 | f:deco l net fit like z:1.05 track:0.1
+58,26.5,85.5,38.5 | TICKETS | 车票 | f:deco net fit like z:0.95 track:0.5
+[TEX/INDIA/SIGNS/SIND013.DTX]
+14.5,28.5,80,47.5 | Saif Ali Khan . Pooja Bhatt | 赛义夫·阿里·汗　普嘉·巴特 | w:900 net fit like z:0.95
+6.5,56,92,76 | PYAAR DEEWANA HOTA HAI | 爱情让人疯狂 | w:900 net fit like z:1 track:0.6
+[TEX/INDIA/SIGNS/SIND014.DTX]
+23.5,17.5,65.5,28 | SUPER ACTION DANCING! | 超级动作歌舞片！ | w:900 net fit like z:0.75 track:0.2 arc:0.12
+[TEX/INDIA/SIGNS/SIND015.DTX]
+31,12.5,69.5,36 | HOTEL | 旅馆 | w:900 net fit like z:0.95 track:0.4
+8.5,38,92.5,61.5 | HAPPY GUEST | 开心客人 | w:900 net fit like z:0.95 track:0.4
+70,13.5,97.5,20 | PHONE 8675309 | 电话 8675309 | f:serif w:900 net fit like z:1.05
+6,65,94,76 | TOURISTS STAY AND BE HAPPY | 游客入住，开心满足 | f:serif w:900 net fit like z:1.05 track:0.4
+32.5,80.5,65.5,86.5 | SR STREET CJ-0019 | SR街 CJ-0019号 | f:serif w:900 net fit like z:1.05
+[TEX/INDIA/SIGNS/SIND018.DTX]
+49.5,88.5,76.5,97.5 | "Pyaar Deewana Hota Hai" | 《爱情让人疯狂》 | w:900 net fit like z:1.1
+[TEX/INDIA/SIGNS/SIND019.DTX]
+2,11,94,21.2 | GROOVE | 律动 | f:groovy net fit like z:1.1 track:1
+4,21.8,94,28.6 | CIGARETTES | 香烟 | w:900 net fit like z:1.05 track:2
+16.5,35.5,30,85.5 | S M O O T H | 顺/滑/醇/和 | w:900 net fit like z:0.8 lines:4
+51.5,52.8,84.5,58.2 | GROOVE | 律动 | f:groovy net fit like z:1.05 track:0.4
+56.5,59.8,83.5,64 | King Size | 特大装 | f:groovy net fit like z:1.05
+[TEX/INDIA/SIGNS/SIND020.DTX]
+12.5,12.5,63,22 | COLOUR FOTOS | 彩色照片 | f:serif w:900 net fit like z:1.1 track:1.2
+16,26,46,53 | HOUR | 小时 | f:serif w:900 net fit like z:0.9
+15.5,53.5,72.5,81 | FOTO SERVICE | 照片冲洗 | f:serif w:900 net fit like z:0.85
+[TEX/INDIA/SIGNS/SIND021.DTX]
+9.5,30.5,93.5,56 | BHANG | 大麻 | w:900 net fit like z:0.9 track:0.4
+11,57.5,91,84.5 | SHOP | 商店 | w:900 net fit like z:0.9 track:0.4
+9,88.5,92,95.5 | GOVERMENT AUTHERISED | 政府特许 | w:900 net fit like z:1.1 track:1
+[TEX/INDIA/SIGNS/SIND022.DTX]
+21,10,35,19 | MUCH ACTION | 动作十足 | w:900 net fit like z:1.1 track:0.3
+80,54.5,92,62 | PUNJAB AMIR | 旁遮普·阿米尔 | w:900 net fit like z:1.1
+[TEX/INDIA/SIGNS/SIND024.DTX]
+4,36.5,38.5,55.5 | DaNCE | 跳舞 | f:groovy net fit like z:0.95 track:0.35
+8,56,44,77 | DaNCE! | 跳舞！ | f:groovy net fit like z:0.9
+[TEX/INDIA/SIGNS/SIND028.DTX]
+7,46,54,74 | STORE THIS WAY | 商店由此去 | w:900 net fit like z:1 track:0.6
+[TEX/INDIA/SIGNS/SIND029.DTX]
+10.5,29.5,91,41.5 | STORE | 商店 | w:900 net fit like z:1.1 track:1
+22,48.5,79,57 | SPECIAL | 特价 | w:900 net fit like z:1.1 track:1
+[TEX/INDIA/SIGNS/SIND030.DTX]
+5.5,43.5,61,59.5 | RESTAURANT | 餐厅 | w:900 net fit like z:1.1 track:1.2 l
+[TEX/INDIA/SIGNS/SIND031.DTX]
+62,12,92.5,27 | GOOD | 美 味 | f:serif w:900 net fit like z:1.05
+62,34.5,92,50 | FOOD | 佳 肴 | f:serif w:900 net fit like z:1.05
+62,57.5,91,72 | HERE | 在 此 | f:serif w:900 net fit like z:1.05
+57,84.5,95.8,94 | Lunch & Dinner | 午餐与晚餐 | f:deco net fit like z:1.05 track:0.3
+[TEX/INDIA/SIGNS/SIND032.DTX]
+71.5,42.5,92,51 | COFFEE | 咖啡 | f:serif w:900 l net fit like z:1.1 track:0.4
+71.5,54,82.5,62 | TEA | 茶 | f:serif w:900 l net fit like z:1.1
+71.5,65,88,74 | JUICE | 果汁 | f:serif w:900 l net fit like z:1.1 track:0.4
+71.5,76.5,86,84.5 | BEER | 啤酒 | f:serif w:900 l net fit like z:1.1 track:0.4
+[TEX/INDIA/SIGNS/SIND033.DTX]
+17,64,54.5,89 | NO VACANCIES | 客满 | w:700 net fit like z:1 track:1.2
+58,63,86.5,90 | 17 TO 20 HRS. | 17至20时 | w:900 net fit like z:0.95
+[TEX/INDIA/SIGNS/SIND034.DTX]
+5.5,59.5,65.5,82.5 | VEGETABLE & FRUIT | 蔬菜水果 | f:serif w:900 net fit like z:1.05 track:0.9
+61.5,20.5,95.5,46.5 | Please contact | 请联系 | f:brush net fit like z:0.9
+74,48.5,87.5,70 | WES | 韦斯 | w:900 net fit like z:1
+[TEX/INDIA/SIGNS/SIND035.DTX]
+6,51.5,23.5,76 | BEER | 啤酒 | w:900 net fit like z:1
+77,51.5,94,76 | WINE | 红酒 | w:900 net fit like z:1
+[TEX/INDIA/SIGNS/SIND036.DTX]
+23.5,9,51.5,49.5 | ICECREAM | 冰淇淋 | f:marker net fit like z:0.9
+[TEX/INDIA/SIGNS/SIND037.DTX]
+35.5,61.5,97,90 | The right choice | 正确的选择 | w:900 net fit like z:0.75 track:0.2
+[TEX/INDIA/SIGNS/SIND038.DTX]
+23,29,94,73 | FRESH DEAD FISH | 新鲜死鱼 | f:brush net fit like z:0.9 track:0.5
+[TEX/INDIA/SIGNS/SIND040.DTX]
+42,15,91.5,46.5 | Longo's beverage | 隆戈饮料 | f:brush net fit like z:0.95 track:0.3
+[TEX/INDIA/SIGNS/SIND041.DTX]
+5,14.5,67.5,31.5 | HIGHLY QUALIFIED | 资质过硬 | w:900 net fit like z:1 track:0.8
+[TEX/INDIA/SIGNS/SIND043.DTX]
+15.5,34.5,82.5,47.5 | LETTER | 信箱 | w:900 net fit like z:1.05 track:0.8
+[TEX/INDIA/SIGNS/SIND044.DTX]
+10.5,7.5,93.5,17.5 | SCHOOL | 学校 | w:900 net fit like z:1.05 track:1.2
+[TEX/INDIA/SIGNS/SIND047.DTX]
+26,22.5,95.8,54.5 | CARNATION | 康乃馨 | w:900 net fit like z:0.8 track:0.3
+35.5,55.5,87.5,78 | SHOPPE | 花店 | w:900 net fit like z:0.95 track:0.8
+[TEX/INDIA/SIGNS/SIND048.DTX]
+4.5,13,96.5,50.5 | ANIL PRODUCTS | 阿尼尔产品 | w:900 net fit like z:0.6 track:0.15
+8.5,53,92,67.5 | FRIEGHT & SUPPLY | 货运与供应 | w:900 net fit like z:1 track:0.6
+35,68.5,66,83 | DEPOT | 仓库 | w:900 net fit like z:1 track:0.7
+
+[TEX/INDIA/SIGNS/SIND049.DTX]
+3.5,3.6,87,8.4 | THE JADE HAMSTER IS | 翡翠仓鼠 主演 | w:900 net fit like z:1.1 track:0.8
+4.5,9.5,94,20.5 | HAMSTER OF FURY | 怒火仓鼠 | w:900 net fit like z:0.9 track:0.6
+11.5,54.8,86,67.4 | JADE HAMSTER SAY: YOU KILL EVERYBODY! | 翡翠仓鼠说：/你，杀光/所有人！ | w:900 net fit like z:1 lines:3
+35.5,78.5,53,85.5 | POW! | 砰！ | w:900 net fit like z:1
+7.5,86.8,95,91.2 | MUCH BIG SCARY ACTION! | 超级吓人大动作！ | w:900 net fit like z:1.1 track:0.5
+[TEX/INDIA/SIGNS/SIND054.DTX]
+11.5,19.5,91.5,44 | NO BATHING | 水中 | w:900 net fit like z:0.95 track:1.2
+20.5,57.5,82.5,81.5 | IN WATER | 禁止洗浴 | w:900 net fit like z:0.85
+[TEX/INDIA/SIGNS/SIND055.DTX]
+18,63.5,58,82 | Corner Stall | 街角/小摊 | f:marker cut
+[TEX/INDIA/IND_FONE01.DTX]
+22.5,92.6,60.5,95.6 | VEGETABLE & FRUIT | 蔬菜水果 | w:900 net fit like z:1.1 track:0.6
+
+# --- 日本 ---
+
+[TEX/JAPAN/CONTROL.DTX]
+13.5,24.8,36.5,27.4 | VARIABLE SPEED SIDE CONTROL | 变速侧向控制 | w:800 net fit like z:1.2 track:0.4
+[TEX/JAPAN/SIGNS/PROPAGANDA01.DTX]
+2,1.8,90,7.2 | Remember what H.A.R.M. | 记住H.A.R.M. | w:900 net fit like z:1.05 track:0.5 l
+2,9.4,42,15.2 | stands for! | 代表着什么！ | w:900 net fit like z:1.05 l
+55.5,90.5,94,98 | or else... | 否则…… | w:900 net fit like z:1.05
+[TEX/JAPAN/SIGNS/SJP032.DTX]
+30,54.8,59,59.2 | Drink | 请喝 | f:serif w:800 net fit like z:1.1
+3,59.3,60,74.5 | Fizzi Soda | 菲兹/苏打水 | f:serif w:900 net fit like z:1.05
+[TEX/JAPAN/SIGNS/MAN-CAKE.DTX]
+15,17,85.5,84 | Man-Cake | 男人糕 | f:groovy net fit like z:0.9 track:0.4
+[TEX/JAPAN/SIGNS/MAN-CRATE.DTX]
+15,17,85.5,85 | Man-Crate | 男人箱 | f:groovy net fit like z:0.9 track:0.4
+[TEX/JAPAN/SIGNS/MAN-SAUCE.DTX]
+15,16,85.5,86 | Man-Sauce | 男人酱 | f:groovy net fit like z:0.9 track:0.4
+[TEX/JAPAN/SIGNS/MANHATTAN-STYLE.DTX]
+14.5,11,85.5,51 | Manhattan-Style | 曼哈顿风味 | f:groovy net fit like z:0.8 track:0.3
+19,56,81.5,91 | Man-Chowder | 男人浓汤 | f:groovy net fit like z:0.9 track:0.4
+[TEX/JAPAN/SIGNS/MAN-HANDLER(OFF).DTX, TEX/JAPAN/SIGNS/MAN-HANDLER.DTX]
+4.5,20,97,80 | Man-Handler | 辣手摧花机 | f:groovy net fit like z:0.9 track:0.3
+
+[TEX/JAPAN/SIGNS/SJP045.DTX]
+5.5,4,40,12 | Your teacher today is: | 今天的老师是： | f:pen l net fit like z:1.05
+8,13,67,20.4 | First Class Assistant Henchman Jones | 一级助理手下琼斯 | f:pen l net fit like z:1.1 track:0.4
+5.5,29,37,37.2 | QUIZ TODAY! | 今日测验！ | f:pen l net fit like z:1.05 track:0.4
+5.5,39.5,94,49 | What do you do when the Automatic Self Destruct System | 如果自动自毁系统已经启动， | f:pen l net fit like z:1.05 track:0.5
+4.5,49.5,34,57 | has been activated? | 你该怎么办？ | f:pen l net fit like z:1.05
+26,57,55,66 | Essay form please! | 请写成短文！ | f:pen net fit like z:1.05 track:0.3
+66,59,88.5,65.2 | HOMEWORK | 作业 | f:pen net fit like z:1.1 track:0.8
+58,67,97.5,95 | Memorize pages 16 through 147 of your Official H.A.R.M. Manual | 背熟《H.A.R.M./官方手册》第16页/至第147页 | f:pen net fit like z:0.9 lines:3
+4.5,82.2,47.5,90.4 | Evil Dioramas due tomorrow! | 邪恶立体模型明天交！ | f:pen net fit like z:1.05
+[TEX/JAPAN/SIGNS/SJP046.DTX]
+13,11,63,17.6 | FISCAL YEAR OBJECTIVES | 本财年目标 | f:pen net fit like z:1.1 track:0.8
+7,26,58,33.5 | Expand Secret Underground Lair | 扩建秘密地下巢穴 | f:pen l net fit like z:1.05 track:0.4
+5.8,35.5,75,43 | Overtake at least three more small countries | 至少再攻占三个小国 | f:pen l net fit like z:1.05 track:0.4
+5.5,45,73.5,54 | 50% completion of Ultimate Doomsday Device | 终极末日装置完成50% | f:pen l net fit like z:1.05 track:0.4
+5.8,54.5,62,63 | Plan a better company Christmas party | 筹办一场更像样的公司圣诞派对 | f:pen l net fit like z:1.05 track:0.1
+5.8,64,43,71.8 | KILL CATE ARCHER!! | 干掉凯特·阿彻！！ | f:pen l net fit like z:1.05 track:0.1
+48,82,97.5,97.5 | You WILL be quizzed on surveillance photos, and personal profile | 监视照片和个人档案/必考！ | f:pen net fit like z:0.95 lines:2
+[TEX/JAPAN/SIGNS/SJP047.DTX]
+8.5,9.5,79.5,17.2 | Personal Hygiene and Job Performance Ratings | 个人卫生与工作表现评级 | f:pen net fit like z:1.1 track:0.5
+6,26,94,34.5 | Body cavity searches are mandatory for secret base re-entry | 重新进入秘密基地须接受体腔搜查 | f:pen l net fit like z:1.05 track:0.4
+8.5,35.5,75.5,43 | Protective headgear must be worn at all times | 任何时候都必须佩戴防护头盔 | f:pen l net fit like z:1.05 track:0.3
+7,44.5,46,51.8 | Spread evil, not body odor | 要散播邪恶，不要散播体臭 | f:pen l net fit like z:1
+6.5,56,81.5,72.5 | Anti-fungal foot spray will be issued next week non-compliance will result in immediate execution | 下周发放抗真菌足部喷雾/拒不使用者立即处决 | f:pen l net fit like z:1 lines:2 track:0.4
+8.5,86,60,96 | Weapon inspection NEXT WEEK!! | 下周检查武器！！ | f:pen l net fit like z:1 track:0.3
+
+# --- 西伯利亚 ---
+
+[TEX/SIBERIA/SIGNS/M-9_LEFT.DTX]
+15,11,57.5,28.5 | M-9 Data | M-9数据 | w:700 net fit like z:1.05 track:0.2
+15.5,34,91.5,54.5 | Processing Unit | 处理单元 | w:700 net fit like z:1 track:0.9 l
+23.5,63.5,76.5,87.5 | AUTHORIZED PERSONNEL ONLY | 仅限/授权人员进入 | w:700 net fit like z:1 l lines:2
+[TEX/SIBERIA/SIGNS/M-9_RIGHT.DTX]
+15,11,57.5,28.5 | M-9 Data | M-9数据 | w:700 net fit like z:1.05 track:0.2
+15.5,34,91.5,54.5 | Processing Unit | 处理单元 | w:700 net fit like z:1 track:0.9 l
+23.5,63.5,76.5,87.5 | AUTHORIZED PERSONNEL ONLY | 仅限/授权人员进入 | w:700 net fit like z:1 l lines:2
+[TEX/SIBERIA/SIGNS/SSIB001.DTX]
+14.5,19.5,86,54 | Crazy Ivan's | 疯狂伊万 | f:serif w:900 arc:0.35 net fit like z:0.6 track:0.5
+25,59,75,76 | Electric Fence | 电围栏 | f:serif w:900 net fit like z:1.05 track:0.7
+[TEX/SIBERIA/SIGNS/SSIB003.DTX]
+19,27.5,82.5,46.5 | LAUNDRY | 洗衣 | w:900 net fit like z:1.05 track:0.9
+27.5,55.5,74,74.5 | CHUTE | 滑槽 | w:900 net fit like z:1.05 track:0.7
+[TEX/SIBERIA/SIGNS/SSIB004.DTX]
+13,46.5,87.5,69.5 | Laundry Room | 洗衣房 | w:900 net fit like z:1.05 track:0.8
+
+# --- 水下基地与南极 ---
+
+[TEX/UNDERWATER/SIGNS/AIRLOCK.DTX]
+30,30.5,73,63 | Airlock | 气闸 | w:700 net fit like z:0.95 track:0.4
+[TEX/UNDERWATER/SIGNS/BILGEPUMP.DTX]
+6.5,20.5,93.5,48 | Bilge Pump | 舱底水泵 | w:900 net fit like z:1 track:0.4
+21,54.5,78.5,77 | Access | 检修口 | w:900 net fit like z:1.05 track:0.4
+[TEX/UNDERWATER/SIGNS/INFORMATIONSYSTEM.DTX]
+12.5,11.5,89,35.5 | SUPERCOMPUTER | 超级计算机 | w:600 net fit like z:0.95 track:0.4
+22.5,38.5,79.5,90.5 | SERVICES DEPARTMENT | 服务部 | w:600 net fit like z:0.62 track:0.4
+[TEX/UNDERWATER/SIGNS/SUPERCOMPUTERROOM.DTX]
+8.5,20,93,46.5 | SUPERCOMPUTER | 超级计算机 | w:600 net fit like z:0.95 track:0.4
+36.5,57.5,65,84 | ROOM | 室 | w:600 net fit like z:1
+[TEX/UNDERWATER/MOUB042.DTX]
+31,30.5,40.5,35.8 | ON/OFF | 开关 | w:800 net fit like z:1.15
+[TEX/UNDERWATER/SIGNS/GASLINEACCESS.DTX]
+15.5,43.5,83.5,56.5 | Gas Line Access | 瓦斯管道/检修口 | w:900 net fit like z:1
+[TEX/UNDERWATER/SIGNS/SPRINKLERACCESS.DTX]
+8.5,43.5,89.5,56.5 | Sprinkler Access | 喷淋系统/检修口 | w:900 net fit like z:1
+[TEX/UNDERWATER/SIGNS/POSTER01.DTX]
+3.5,81.5,95.5,87.2 | The leading experts in World Domination | 统治世界的顶尖专家 | w:900 net fit like z:1.1 track:0.5
+[TEX/ANTARCTICA/SIGNS/SANT001.DTX]
+33.5,7,68,24 | CAUTION | 小心 | w:900 net fit like z:1.05 track:0.8
+9.5,39,91.5,60 | Emergency Steam | 应急蒸汽 | w:900 net fit like z:1.05 track:0.8
+34.5,64,67.5,84.5 | Bypass | 旁通管 | w:900 net fit like z:1
+
+# --- 过场 ---
+
+[TEX/CINEMATICS/PUBSIGN.DTX]
+9,3.5,92.5,24 | O'Rourke's Pub | 奥罗克酒吧 | f:deco net fit like z:0.95 track:0.4
+[TEX/CINEMATICS/PUB_WOOD13.DTX]
+0.5,25,99.5,78 | THE DRUNKEN SCOTSMAN | 醉酒的苏格兰人 | f:serif w:900 net fit like z:1.05 track:0.8
+[TEX/CINEMATICS/PUB_SIGN02.DTX]
+6.5,8.5,95,17.5 | LUNCH SPECIALS | 午餐特价 | f:pen net fit like z:1.05 track:0.6
+5.5,29.5,97,37 | Fish and chips | 炸鱼薯条 | f:pen net fit like z:1.05 track:0.4
+8.5,40.5,86,48.5 | Gravy chips | 肉汁薯条 | f:pen net fit like z:1.05 track:0.4
+6.5,56,97.5,63 | HAPPY HOUR | 欢乐时光 | f:pen net fit like z:1.05 track:0.6
+22.5,66.5,73,76 | Lager | 拉格啤酒 | f:pen net fit like z:0.95
+31.5,77.5,61,86 | Ale | 艾尔啤酒 | f:pen net fit like z:0.95
+21.5,89.5,72,97.5 | Stout | 世涛啤酒 | f:pen net fit like z:0.95
+
+# --- 其余 ---
+
+[TEX/SIBERIA/SIGNS/T2.DTX]
+39.86,39.50,7.2,5 | HAMSWITCH | 汉 | r:44 w:800 net fit c:e8e8e8 z:1
+44.53,36.46,7.2,5 | ... | 姆 | r:22 w:800 net fit c:e8e8e8 z:1
+50.00,35.40,7.2,5 | ... | 斯 | r:0 w:800 net fit c:e8e8e8 z:1
+55.47,36.46,7.2,5 | ... | 维 | r:338 w:800 net fit c:e8e8e8 z:1
+60.14,39.50,7.2,5 | ... | 奇 | r:316 w:800 net fit c:e8e8e8 z:1
+64.49,48.22,7.2,5 | MILLAVITCH | 米 | r:277 w:800 net fit c:e8e8e8 z:1
+63.63,55.23,7.2,5 | ... | 拉 | r:249 w:800 net fit c:e8e8e8 z:1
+59.58,61.02,7.2,5 | ... | 维 | r:221 w:800 net fit c:e8e8e8 z:1
+53.28,64.23,7.2,5 | ... | 奇 | r:193 w:800 net fit c:e8e8e8 z:1
+[TEX/SIBERIA/T5.DTX]
+57.8,81,66.5,87 | zap | 电击 | f:serif w:900 net fit like z:1.05
+[TEX/UNDERWATER/SIGNS/CALENDER01.DTX]
+4,3,43,10 | Women | 商业 | f:groovy net fit like z:1.05 track:0.3
+16,11,32,18.5 | In | 捕鱼 | f:groovy net fit like z:0.95
+4,19.5,67,25.5 | Commercial | 业中的 | f:groovy net fit like z:1.05 track:0.3
+4,26.5,44,33 | Fishing | 女性 | f:groovy net fit like z:1.05 track:0.3
+11,32.8,35,36.2 | JULY | 七月 | w:900 net fit like z:1.1 track:0.5
+4,38.6,15,43.2 | S | 日 | w:900 net fit like z:1
+16.5,38.6,27.5,43.2 | M | 一 | w:900 net fit like z:1
+31,38.6,42,43.2 | T | 二 | w:900 net fit like z:1
+44,38.6,55,43.2 | W | 三 | w:900 net fit like z:1
+59,38.6,70,43.2 | T | 四 | w:900 net fit like z:1
+73,38.6,84,43.2 | F | 五 | w:900 net fit like z:1
+86.5,38.6,97.5,43.2 | S | 六 | w:900 net fit like z:1
+[TEX/UNDERWATER/SIGNS/CALENDER02.DTX]
+7,4,92,10.5 | DOLPHINS | 海豚 | f:serif w:700 net fit like z:1 track:2
+67.5,29.5,92.5,35.5 | JULY | 七月 | f:serif w:700 net fit like z:1 track:0.4
+4,38.6,15,43.2 | S | 日 | w:900 net fit like z:1
+16.5,38.6,27.5,43.2 | M | 一 | w:900 net fit like z:1
+31,38.6,42,43.2 | T | 二 | w:900 net fit like z:1
+44,38.6,55,43.2 | W | 三 | w:900 net fit like z:1
+59,38.6,70,43.2 | T | 四 | w:900 net fit like z:1
+73,38.6,84,43.2 | F | 五 | w:900 net fit like z:1
+86.5,38.6,97.5,43.2 | S | 六 | w:900 net fit like z:1
+[TEX/UNDERWATER/SIGNS/CALENDER03.DTX]
+4,38.6,15,43.2 | S | 日 | w:900 net fit like z:1
+16.5,38.6,27.5,43.2 | M | 一 | w:900 net fit like z:1
+31,38.6,42,43.2 | T | 二 | w:900 net fit like z:1
+44,38.6,55,43.2 | W | 三 | w:900 net fit like z:1
+59,38.6,70,43.2 | T | 四 | w:900 net fit like z:1
+73,38.6,84,43.2 | F | 五 | w:900 net fit like z:1
+86.5,38.6,97.5,43.2 | S | 六 | w:900 net fit like z:1
+[TEX/UNDERWATER/SIGNS/MOUB037A.DTX]
+21.5,26,78,50.4 | SECURITY | 安保系统 | w:500 net fit like z:0.62 track:0.15
+23.5,50.6,76,73.5 | OFF-LINE | 已离线 | w:500 net fit like z:0.66 track:0.2
+[TEX/UNDERWATER/SIGNS/MOUB037B.DTX]
+27,24,73,48.6 | SYSTEM | 系统 | w:500 net fit like z:0.62 track:0.4
+9.5,48.8,90.5,75.5 | MALFUNCTION | 发生故障 | w:500 net fit like z:0.6 track:0.35
+[TEX/UNDERWATER/SIGNS/GAUGE_BACK.DTX, TEX/UNDERWATER/SIGNS/GAUGE_FRAME.DTX]
+33,56,67,60 | The Green Co. Ltd. | 格林有限公司 | w:700 net fit like z:1.1
+[WORLDS/RETAILMULTIPLAYER/DM_04.DTX]
+1,9.5,30.5,20,30.5,29,2,21 | Serenity Valley | 宁静谷 | f:brush net fit like z:0.7
+4,36.5,32,34.5,32,38.5,4,41 | TRAILER COURT | 拖车公园 | w:900 net fit like z:0.95 track:0.5
+[INTERFACE/SKINS/ROSTER.DTX]
+6.5,20.8,34,24.2 | Passenger Number | 旅客名单 | w:900 net fit like z:1.1 track:0.3
+[INTERFACE/PAUSE.PCX]
+60.8,18,97.8,25.6 | Game Paused | 游戏暂停 | f:groovy net fit like z:1.02 track:0.35

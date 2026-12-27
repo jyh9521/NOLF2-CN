@@ -1,0 +1,246 @@
+
+/*
+** Jukebox Attribute File
+** Created by Jake Breen for NOLF Modernizer
+** Special thanks to Nathan Grigg, and Monolith Mark for name suggestions!
+** My only regret is that some of them were just toooooo loooooong.
+*/
+
+
+/*
+** [Theme0-9] - Sections for the individual songs
+** Name - Localize this!
+** Directory - What directory (under Music/) 
+** ControlFile - What control file is to be used
+** RequiresGOTY - Since not every copy contains these files, gate it off.
+** IsMp3 - Whether or not it's a wav or mp3..I named this before checking the theme songs...
+**
+*/
+
+[Theme0]
+Name            = "《无人永生》主题曲"
+Directory       = ""
+ControlFile     = ""
+RequiresGOTY    = FALSE
+IsMp3           = TRUE
+
+[Theme1]
+Name            = "双面间谍"
+Directory       = "INDIA"
+ControlFile     = "INDIA.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+[Theme2]
+Name            = "希俄斯岛"
+Directory       = "ISLAND"
+ControlFile     = "ISLANDL.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+[Theme3]
+Name            = "稻泷村的忍者"
+Directory       = "JAPAN"
+ControlFile     = "JAPAN.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+[Theme4]
+Name            = "梅尔文的旧居"
+Directory       = "JAPAN"
+ControlFile     = "OHIO.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+[Theme5]
+Name            = "欧米伽计划"
+Directory       = "SIBERIA"
+ControlFile     = "SIBERIA.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+[Theme6]
+Name            = "南极洲"
+Directory       = "UNDERWATER"
+ControlFile     = "ANTARCTICA.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+[Theme7]
+Name            = "H.A.R.M.秘密水下基地"
+Directory       = "UNDERWATER"
+ControlFile     = "UNDERWATER.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+[Theme8]
+Name            = "不速之客"
+Directory       = "UNITY"
+ControlFile     = "UNITY.txt"
+RequiresGOTY    = FALSE
+IsMp3           = FALSE
+
+/*
+** [Song0-9] - Section for all the individual songs
+** Name - Localize this!
+** IntensityLevel - The intensity required to play this song
+** Theme - Categorizes the song. Use the numbers from above! (Ex/ Theme=0 is an Ambush song.)
+** Path - Path to mp3 or wav file, only used if the theme's IsMp3 is TRUE
+*/
+
+/*
+** THEME SONGS
+*/
+[Song0]
+Name="特工"
+Theme=0
+Path="MUSIC/NOLF1THEME.WAV"
+
+[Song1]
+Name="H.A.R.M.之道"
+Theme=0
+Path="MUSIC/CREDITSTHEME.WAV"
+
+/*
+** INDIA SONGS
+*/
+[Song2]
+Name="穆利加汤"
+IntensityLevel=2
+Theme=1
+
+[Song3]
+Name="别惹哈里吉生气"
+IntensityLevel=5
+Theme=1
+
+[Song4]
+Name="H.A.R.M.之道（宝莱坞变奏）"
+IntensityLevel=17
+Theme=1
+
+/*
+** ISLANDL SONGS
+*/
+[Song5]
+Name="代号：猎狐"
+IntensityLevel=2
+Theme=2
+
+[Song6]
+Name="先发制人"
+IntensityLevel=21
+Theme=2
+
+[Song7]
+Name="希俄斯的命运"
+IntensityLevel=31
+Theme=2
+
+/*
+** JAPAN SONGS
+*/
+[Song8]
+Name="片栗忍者一族"
+IntensityLevel=2
+Theme=3
+
+[Song9]
+Name="我对今晚有种不好的预感"
+IntensityLevel=13
+Theme=3
+
+[Song10]
+Name="凯特·阿彻必须死"
+IntensityLevel=23
+Theme=3
+
+/*
+** OHIO SONGS
+*/
+[Song11]
+Name="艺术不能催"
+IntensityLevel=41
+Theme=4
+
+[Song12]
+Name="我对今晚有种不好的预感"
+IntensityLevel=13
+Theme=4
+
+[Song13]
+Name="凯特·阿彻必须死"
+IntensityLevel=23
+Theme=4
+
+/*
+** SIBERIA SONGS
+*/
+[Song14]
+Name="欢迎来到西伯利亚"
+IntensityLevel=2
+Theme=5
+
+[Song15]
+Name="这里是苏联，人不会无缘无故消失"
+IntensityLevel=31
+Theme=5
+
+[Song16]
+Name="这个囚犯太狡猾了"
+IntensityLevel=51
+Theme=5
+
+/*
+** ANTARCTICA SONGS
+*/
+[Song17]
+Name="邪恶冰站"
+IntensityLevel=51
+Theme=6
+
+[Song18]
+Name="深海恐惧"
+IntensityLevel=10
+Theme=6
+
+[Song19]
+Name="阿比盖尔！"
+IntensityLevel=31
+Theme=6
+
+/*
+** UNDERWATER SONGS
+*/
+[Song20]
+Name="爱琴海"
+IntensityLevel=2
+Theme=7
+
+[Song21]
+Name="深海恐惧"
+IntensityLevel=10
+Theme=7
+
+[Song22]
+Name="阿比盖尔！"
+IntensityLevel=31
+Theme=7
+
+/*
+** UNITY SONGS
+*/
+[Song23]
+Name="UNITY总部"
+IntensityLevel=2
+Theme=8
+
+[Song24]
+Name="杀戮、哑剧与毁灭"
+IntensityLevel=21
+Theme=8
+
+[Song25]
+Name="抓住皮埃尔！"
+IntensityLevel=41
+Theme=8

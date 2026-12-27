@@ -1,0 +1,104 @@
+Fox Interactive与Sierra Entertainment出品
+
+Monolith Productions开发
+>TIME:3.0
+>BIG
+##
+《无人永生2：
+H.A.R.M.之道》
+采用
+LithTech Jupiter系统
+>TIME:2.0
+>BIG
+##
+Fox Interactive：
+>BIG
+>TIME:2.0
+>POS:UL
+##
+Chris Miller，制作人
+Aaron Blean，助理制作人
+  
+  
+Fox质量保证部：
+Igor Krinitskiy，质量保证副经理
+Francis Choi，首席测试员
+>TIME:7.0
+>POS:UL
+##
+测试组：
+Geoff Bent
+Scott Carroll
+Michael Graham
+Jen Johnson
+Cris Lee
+Jonathan Masterson
+Billy Pamier
+Denise Pater
+Luke Thai
+Hal Zabie
+  
+本地化经理：
+Kristian Davila
+>TIME:8.0
+>POS:UL
+##
+特别感谢：
+Eric Asevo
+Steve Bersch
+Pete Cesario
+Lindsey Fischer
+Ivo Gerscovich
+Greg Goodrich
+Tim Hall
+Tim Harrison
+Michael Heilemann
+Becky Kneubuhl
+Luke Letizia
+Dan Mackechnie
+Gabriel Mann
+John Melchior
+>TIME:8.0
+>POS:UL
+##
+Megan O'Brien
+Paul Pawlicki
+Michael Pole
+Rich Ragsdale
+Tim Ramage
+Jamie Samson
+Kirk Scott
+Dave Shaw
+David Stalker
+Kristin Sutter（www.nolfgirl.com）
+Tim Tran
+Jack Van Leer
+Ellen Williams
+Chris Wilson
+Asylum Studio（www.asylumstudio.com）
+>TIME:8.0
+>POS:UL
+##
+Lisa Fredsti（Fox资料库）
+Brian Thomas（Fox资料库）
+Brian Harvey（NVIDIA）
+Jessie Lawrence（创新科技）
+Mike Drummelsmith（Matrox）
+Marisa Porter，MCA
+Van Riker，1600 Records
+John Dongelmans（微软）
+Tim Godwin，Line 6
+>TIME:7.0
+>POS:UL
+##
+能与NOLF团队继续共事，
+实在是一段美好的经历。
+感谢你们熬过的每一个深夜，
+牺牲掉的每一个周末，
+更要感谢你们对游戏品质
+令人难以置信的执着。
+你们太棒了！  CM
+>TIME:6.0
+>POS:UL
+##
+END

@@ -1,0 +1,332 @@
+Monolith Productions：
+>BIG
+>TIME:2.0
+>POS:UL
+##
+James Ackley，首席音效设计师
+Scott Albaugh，高级2D/3D美术师／动画师
+Curt Collins，2D/3D美术师
+Brian Davis，2D/3D美术师
+Michael Drummond，关卡设计师
+Kevin Francis，高级工程师
+Terry Franguiadakis，工程师
+Jim Geldmacher，工程师
+Jon Gramlich，质量保证主管
+Nathan Grigg，作曲
+Chris Hewett，开发总监
+J.J. Hoesing，工程师
+>TIME:8.0
+>POS:UL
+##
+Rodney Houle，关卡设计师
+Craig Hubbard，创意总监／首席游戏设计师
+Steve Lee，高级2D/3D美术师
+David Longo，美术总监／首席3D美术师
+Dan Miller，关卡设计师
+John Mulkey，首席关卡设计师
+Jeff Orkin，高级工程师
+John O'Rorke，工程师
+Brian Pamintuan，音效设计师
+Russ Pecoraro，工程师
+Brad Pendleton，首席工程师
+Sasha Runnels，高级2D/3D美术师
+>TIME:8.0
+>POS:UL
+##
+Samantha Ryan，制作人
+Wes Saulsberry，美术主管
+Kevin Stephens，工程总监
+Akika Tanaka，2D/3D美术师
+Cassano Thruston，音效设计师
+Simon Wong，动作捕捉工程师
+  
+附加关卡设计：
+Nathan Cheever
+Dan Thibadeau
+  
+角色概念设计：
+Eric Kohler
+>TIME:8.0
+>POS:UL
+##
+特别感谢
+以下Monolith人员：
+Matt Allen
+Andrea Barringer
+Bryan Bouwman
+Wayne Burns
+Dan Fagan
+Andy Grant
+Jason Hall
+Patti Kail
+Gary Kussman
+Kevin Lambert
+>TIME:8.0
+>POS:UL
+##
+Rick Lambright
+Brian Legge
+Brian Long
+Spencer Maiers
+Kristin McLellan
+Andrew Megowan
+Ryan O'Rourke
+Matt Scott
+Mark Spadoni
+Jim Totaro
+Jim Wallingford
+Sandra Watanabe
+Kiyotaka Yaguchi
+>TIME:8.0
+>POS:UL
+##
+特别感谢
+以下LithTech人员：
+Jonathan Branam
+Bob Givnin
+Brian Goble
+Matt Grimshaw
+Chris Hedberg
+Jeff Hutt
+David Koenig
+Dan White
+Paige Young
+>TIME:8.0
+>POS:UL
+##
+特别感谢：
+Steve Burke，NVIDIA
+Justin Cooney，ATI
+Todd Clauson，Intel
+Keith Galocy，NVIDIA
+Greg James，NVIDIA
+Matt McClellan，Intel
+Derek Reynolds，Intel
+Randy 'ydnar' Reddig
+
+Metrolabs，美味的
+XTZ咖啡因与草本
+能量饮料的研发者
+>TIME:6.0
+>POS:UL
+##
+NOLF 2主题曲与游戏配乐：
+Nathan Grigg
+  
+过场动画配乐：
+Nathan Grigg
+Guy Whitmore
+  
+乐手：
+Andrea Wittgens：演唱（NOLF 2主题曲）
+Nathan Grigg：演唱（NOLF 2主题曲、印度、岛屿）
+Jack Klitzman：萨克斯（NOLF 2主题曲、印度）
+Vincent Gates：吉他（NOLF 2主题曲）
+Lori Goldston：大提琴
+（H.A.R.M.主题，Guy Whitmore编曲）
+>TIME:7.0
+>POS:UL
+##
+录音师：
+Jay Kenney
+Vincent Gates
+Nathan Grigg
+  
+特别感谢：
+Rich Ragsdale
+（授权使用NOLF主题曲）
+>TIME:5.0
+>POS:UL
+##
+配音演员：
+>TIME:2.0
+>BIG
+>POS:UL
+##
+JEN TAYLOR：
+凯特·阿彻
+伊沙子
+UNITY接待员
+忍者
+路人
+>TIME:4.0
+>POS:UL
+##
+JOCK BLANEY：
+德米特里·沃尔科夫
+>TIME:2.0
+>POS:UL
+##
+KEN BOYNTON：
+圣诞老人
+摩根·霍金斯将军
+飞行员米沙
+卡马尔
+阿努普·班纳吉
+疯狂哈里吉
+巴拉吉·马尔帕尼
+苏军人员
+H.A.R.M.印度分部人员
+H.A.R.M.人员
+哑剧演员
+>TIME:5.0
+>POS:UL
+##
+DAVID SCULLY：
+艾萨克·巴恩斯
+>TIME:2.0
+>POS:UL
+##
+DEENA BURKE：
+母亲
+忍者
+>TIME:3.0
+>POS:UL
+##
+JOHN ARMSTRONG：
+主管
+皮埃尔
+H.A.R.M.人员
+人箱
+哑剧演员
+>TIME:4.0
+>POS:UL
+##
+GARY SCHWARTZ：
+超级士兵
+苏军人员
+H.A.R.M.印度分部人员
+>TIME:3.0
+>POS:UL
+##
+JOHN PATRICK LOWRIE：
+布鲁诺·劳里
+>TIME:2.0
+>POS:UL
+##
+TODD LICEA：
+邪恶联盟人员
+H.A.R.M.人员
+>TIME:3.0
+>POS:UL
+##
+JEFF STEITZER：
+申克博士
+超级计算机
+机器人
+>TIME:3.0
+>POS:UL
+##
+ANDRE SOGLIUZZO：
+马格努斯·阿姆斯特朗
+>TIME:2.0
+>POS:UL
+##
+TERRENCE SLOGGINS：
+饰演他自己
+>TIME:2.0
+>POS:UL
+##
+动作捕捉演员：
+Jenna Hawkins
+John Kaufmann
+Lisa P. Leon-Guerrero
+Justin Emeka
+Kerry Wong
+Hans Altwies
+>TIME:6.0
+>POS:UL
+##
+Sierra Entertainment/Vivendi Universal Publishing：
+>TIME:2.0
+>BIG
+>POS:UL
+##
+Bill Dugan，执行制作人
+Bernadette Pryor，制作人
+Lee Rosini，市场总监
+Mike Rodgers，品牌经理
+Rozita Tolouey，品牌经理
+Rich Robinson，工作室副总裁
+Barbara Schwabe，市场副总裁
+Mike Nicolino，网络开发
+Julie Pitt，制作服务经理
+Sarita Churchill，公关经理
+Gary Stevens，质量保证总监
+Ken Eaton，质量保证主任
+>TIME:8.0
+>POS:UL
+##
+Tharlie Richardson，首席测试员
+Sweeney Designs，手册设计
+Guy Welch，网络营销经理
+Mike Taskey，网络推广专员
+Randy Linch，产品认证总监
+Rod Shean，产品认证总监
+Chris Rooker，产品认证主管
+Cyra Talton，产品认证主管
+Brandon Valdez，产品认证主管
+Richard Benavides，产品认证工程师
+Ben Chan，产品认证测试员
+Mary Barker，渠道营销经理
+>TIME:8.0
+>POS:UL
+##
+特别感谢：
+Erin Alvarez
+Molly O'Brien
+Pat Callahan
+Julie Daino
+Tracy Gibbs
+Adam Lumsden
+Peter Della Pena
+Eric Roeder
+Mike Ryder
+James Shaw
+>TIME:7.0
+>POS:UL
+##
+(c)2002 Monolith Productions, Inc. 保留所有权利。
+Cate Archer与A Spy in H.A.R.M.'s Way
+是Monolith Productions, Inc.的商标。
+  
+版权所有(C)2002 Sierra Entertainment, Inc.
+(C)1998-2002 Sierra Entertainment, Inc.
+Sierra及Sierra标志是Sierra Entertainment的商标。
+  
+Fox Interactive、No One Lives Forever及其
+相关标志是Twentieth Century Fox Film Corporation的
+注册商标或商标。
+(c)2002 Twentieth Century Fox Film Corporation.
+>TIME:6.0
+##
+使用Bink视频技术，版权所有
+(c) 1994-2002 RAD Game Tools, Inc.
+  
+MPEG Layer-3音频编码技术
+由Fraunhofer IIS与Thomson multimedia授权。
+  
+本产品包含LithTech, Inc.授权的
+LithTech(tm) Jupiter系统。
+LithTech Jupiter System (c) 1997-2002
+LithTech, Inc. 保留所有权利。
+LithTech及LithTech标志是
+LithTech, Inc.的商标。
+>TIME:6.0
+##
+NVIDIA、NVIDIA标志、NVIDIA The Way It's
+Meant to be Played标志及其他NVIDIA标识
+是NVIDIA Corporation在美国
+和其他国家的商标。
+  
+Windows是Microsoft Corporation
+在美国和／或其他国家的
+注册商标或商标。
+  
+分级图标是
+Interactive Digital Software Association的商标。
+>TIME:6.0
+##
+>END
+
+

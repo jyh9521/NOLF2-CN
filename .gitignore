@@ -1,53 +1,36 @@
-# ── Build artifacts / generated (all regenerable) ──
-_work/proxy_cshell_renderer/bin/
-_work/proxy_cshell_renderer/obj/
-_work/build_cn_renderer/
-_work/build_phase1_renderer/
-_work/release_stage/
-_work/extract_modernizer/
-_work/tools/__pycache__/
-_work/tools/pydeps/
-__pycache__/
-*.pyc
-
-# ── Generated汉化 runtime files ──
-/NOLF2_CN/
-/run_phase1_renderer.bat
-runtime.log
-launchcmds_cn.txt
-
-# ── Third-party / game assets & binaries (copyright — never commit) ──
+# 游戏原始数据与派生产物，必须由使用者在本地从正版安装生成
 *.rez
 *.REZ
 *.dll
-*.DLL
 *.exe
 *.dtx
 *.DTX
-*.bin
-*.ttf
-*.ttc
-*.cab
-*.hdr
-*.inx
-*.ilg
-
-# ── Game configs / logs / saves ──
-*.cfg
+*.lib
+*.exp
+*.obj
+*.pdb
 *.log
-/launchcmds.txt
+build/
+dist/
+dist-hd/
+__pycache__/
+*.pyc
+
+# 游戏本体文件、本地运行时和高清贴图包
+NOLF2_CN/
+Custom/
 Profiles/
 Save/
+NOLF 2 Upscaled texture pack/
+*.onnx
 
-# ── Packages / backups ──
+# 发布包
 *.zip
-_work/archive/
-_work/analysis/
-_work/source/
-_work/backup_*/
-_work/translation_archive/
-NOLF2_CN_WORK_BACKUP_*/
-NOLF2_简体中文汉化_*/
+*.7z
 
-# ── keep the translation source (override the *.bin rule doesn't hit .tsv) ──
-!_work/translation/*.tsv
+# 编辑器与系统文件
+.vs/
+.vscode/
+*.user
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,3327 @@
+diff --git a/Engine/sdk/inc/ltbasedefs.h b/Engine/sdk/inc/ltbasedefs.h
+index 7ea8d60..63b2251 100644
+--- a/Engine/sdk/inc/ltbasedefs.h
++++ b/Engine/sdk/inc/ltbasedefs.h
+@@ -93,6 +93,19 @@ inline void LTStrCpy(char *pDest, const char *pSrc, uint32 destBytes)
+ 
+     strncpy(pDest, pSrc, destBytes - 1);
+     pDest[destBytes - 1] = '\0';
++
++    // Don't leave a part of a UTF-8 character at the end
++    if (destBytes > 1 && pDest[destBytes - 2] && (pSrc[destBytes - 1] & 0xC0) == 0x80)
++    {
++        for (uint32 n = 2; n <= 4 && n <= destBytes; n++)
++        {
++            if ((pDest[destBytes - n] & 0xC0) == 0xC0)
++            {
++                pDest[destBytes - n] = '\0';
++                break;
++            }
++        }
++    }
+ }
+ 
+ /*!
+diff --git a/Game/ClientRes/TO2/afxres.h b/Game/ClientRes/TO2/afxres.h
+new file mode 100644
+index 0000000..8c3edc9
+--- /dev/null
++++ b/Game/ClientRes/TO2/afxres.h
+@@ -0,0 +1 @@
++#include <winres.h>
+diff --git a/Game/ClientShellDLL/ClientShellShared/BaseScreen.cpp b/Game/ClientShellDLL/ClientShellShared/BaseScreen.cpp
+index 4c4423c..d0cc40f 100644
+--- a/Game/ClientShellDLL/ClientShellShared/BaseScreen.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/BaseScreen.cpp
+@@ -2069,7 +2069,7 @@ void CBaseScreen::UpdateHelpText()
+ 
+ 		if (m_dwCurrHelpID)
+ 		{
+-			char szHelpText[256] = "";
++			char szHelpText[2048] = "";
+ 			GetHelpString(m_dwCurrHelpID,m_nSelection,szHelpText,sizeof(szHelpText));
+ 
+ 			if (s_pHelpStr && strlen(szHelpText))
+diff --git a/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp b/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp
+index e742310..940b74d 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ClientInfoMgr.cpp
+@@ -20,7 +20,7 @@ extern CGameClientShell* g_pGameClientShell;
+ 
+ namespace
+ {
+-	char szUnknownPlayer[32] = "";
++	char szUnknownPlayer[64] = "";
+ 	const int kNumTeams = 2;
+ }
+ 
+diff --git a/Game/ClientShellDLL/ClientShellShared/ClientMultiplayerMgr.cpp b/Game/ClientShellDLL/ClientShellShared/ClientMultiplayerMgr.cpp
+index 279464c..e214019 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ClientMultiplayerMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ClientMultiplayerMgr.cpp
+@@ -273,7 +273,7 @@ void ClientMultiplayerMgr::DoTaunt(uint32 nClientID, uint32 nTauntID)
+ 		pFX->PlayTaunt(nTauntID);
+ 
+ 		// create the message
+-		char strMessage[256];
++		char strMessage[1024];
+ 		SAFE_STRCPY(strMessage, LoadTempString(nTauntID));
+ 
+ 		CAutoMessage cMsg;
+diff --git a/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj b/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj
+index ee7413c..2c69907 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj
++++ b/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj
+@@ -624,6 +624,16 @@
+       <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
+       <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Final|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
+     </ClCompile>
++    <ClCompile Include="UnicodeFont.cpp">
++      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
++      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
++      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Final|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
++    </ClCompile>
++    <ClCompile Include="TextInput.cpp">
++      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
++      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
++      <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Final|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
++    </ClCompile>
+     <ClCompile Include="ClientWeapon.cpp">
+       <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
+       <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'"> /Zm1000   /Zm1000 </AdditionalOptions>
+@@ -1378,6 +1388,8 @@
+     <ClInclude Include="ClientTrackedNodeContext.h" />
+     <ClInclude Include="ClientTrackedNodeMgr.h" />
+     <ClInclude Include="ClientUtilities.h" />
++    <ClInclude Include="TextInput.h" />
++    <ClInclude Include="UnicodeFont.h" />
+     <ClInclude Include="ClientWeapon.h" />
+     <ClInclude Include="ClientWeaponAllocator.h" />
+     <ClInclude Include="ClientWeaponBase.h" />
+diff --git a/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj.filters b/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj.filters
+index a60f885..1403573 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj.filters
++++ b/Game/ClientShellDLL/ClientShellShared/ClientShellShared.vcxproj.filters
+@@ -110,6 +110,12 @@
+     <ClCompile Include="ClientUtilities.cpp">
+       <Filter>Source Files</Filter>
+     </ClCompile>
++    <ClCompile Include="UnicodeFont.cpp">
++      <Filter>Source Files</Filter>
++    </ClCompile>
++    <ClCompile Include="TextInput.cpp">
++      <Filter>Source Files</Filter>
++    </ClCompile>
+     <ClCompile Include="ClientWeapon.cpp">
+       <Filter>Source Files</Filter>
+     </ClCompile>
+@@ -775,6 +781,12 @@
+     <ClInclude Include="ClientUtilities.h">
+       <Filter>Header Files</Filter>
+     </ClInclude>
++    <ClInclude Include="UnicodeFont.h">
++      <Filter>Header Files</Filter>
++    </ClInclude>
++    <ClInclude Include="TextInput.h">
++      <Filter>Header Files</Filter>
++    </ClInclude>
+     <ClInclude Include="ClientWeapon.h">
+       <Filter>Header Files</Filter>
+     </ClInclude>
+diff --git a/Game/ClientShellDLL/ClientShellShared/ClientUtilities.cpp b/Game/ClientShellDLL/ClientShellShared/ClientUtilities.cpp
+index a3a380c..9c27277 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ClientUtilities.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ClientUtilities.cpp
+@@ -13,6 +13,8 @@
+ #include "stdafx.h"
+ #include <stdlib.h>
+ #include "ClientUtilities.h"
++#include "UnicodeFont.h"
++#include <string>
+ #include "GameClientShell.h"
+ #include "VarTrack.h"
+ #include "VKdefs.h"
+@@ -367,91 +369,93 @@ LTRESULT SendEmptyServerMsg(uint32 nMsgID, uint32 nFlags)
+ 
+ 
+ 
+-void FormatString(int messageCode, char *outBuf, int outBufLen,  ...)
++// Strings are stored as UTF-16 in the resources and used as UTF-8 in the game.  The ANSI functions
++// of Windows would convert them to the code page of the system instead.
++static std::string GetResourceString(int messageCode)
+ {
+-    va_list marker;
+-
+-	void* pModule;
++	std::string sText;
++	void* pModule = NULL;
+ 	g_pLTClient->GetEngineHook("cres_hinstance",&pModule);
+-	HMODULE hModule = (HINSTANCE)pModule;
++	if (!pModule) return sText;
+ 
+-	*outBuf = '\0';
++	// Without a buffer the function returns a pointer to the text, which has no terminator
++	const wchar_t *pText = NULL;
++	int nLength = LoadStringW((HINSTANCE)pModule, messageCode, (wchar_t*)&pText, 0);
++	if (nLength <= 0 || !pText) return sText;
+ 
+-    if (hModule)
+-    {
+-        va_start(marker, outBufLen);
++	int nBytes = WideCharToMultiByte(CP_UTF8, 0, pText, nLength, NULL, 0, NULL, NULL);
++	sText.resize(nBytes);
++	WideCharToMultiByte(CP_UTF8, 0, pText, nLength, &sText[0], nBytes, NULL, NULL);
++	return sText;
++}
+ 
+-		char tmpBuffer[kMaxStringBuffer];
+-		uint32 nBytes = LoadString(hModule, messageCode, (char*)tmpBuffer, sizeof(tmpBuffer));
+-		if (nBytes)
++// Replaces %1 ... %99 like FormatMessage(), which can't handle UTF-8 arguments on every system
++static std::string FormatInserts(const std::string &sFormat, va_list marker)
++{
++	const DWORD_PTR *pArgs = (const DWORD_PTR*)marker;
++	std::string sOut;
++	char szBuf[1024];
++	for (const char *p = sFormat.c_str(); *p; p++)
++	{
++		if (*p != '%' || !p[1]) { sOut += *p; continue; }
++		p++;
++		if (*p == '0') break;
++		if (*p == 'n') { sOut += "\n"; continue; }
++		// A percent sign before Chinese text is meant as one
++		if (*p & 0x80) sOut += '%';
++		if (*p < '1' || *p > '9') { sOut += *p; continue; }
++
++		int nArg = *p - '0';
++		if (p[1] >= '0' && p[1] <= '9') nArg = nArg * 10 + *++p - '0';
++
++		// The format of printf may follow between two exclamation marks
++		std::string sSpec = "%s";
++		const char *pEnd = p[1] == '!' ? strchr(p + 2, '!') : NULL;
++		if (pEnd)
+ 		{
+-			FormatMessage(FORMAT_MESSAGE_FROM_STRING,tmpBuffer,0,0,outBuf,outBufLen,&marker);
++			sSpec = "%" + std::string(p + 2, pEnd);
++			p = pEnd;
+ 		}
++		if (sSpec == "%s")
++		{
++			const char *pszArg = (const char*)pArgs[nArg - 1];
++			sOut += pszArg ? pszArg : "(null)";
++			continue;
++		}
++		_snprintf(szBuf, sizeof(szBuf) - 1, sSpec.c_str(), pArgs[nArg - 1]);
++		szBuf[sizeof(szBuf) - 1] = 0;
++		sOut += szBuf;
++	}
++	return sOut;
++}
+ 
+-        va_end(marker);
+-
+-    }
+-
+-
++void FormatString(int messageCode, char *outBuf, int outBufLen,  ...)
++{
++	va_list marker;
++	va_start(marker, outBufLen);
++	Utf8::Copy(outBuf, FormatInserts(GetResourceString(messageCode), marker).c_str(), outBufLen);
++	va_end(marker);
+ }
+ 
+ void LoadString(int messageCode, char *outBuf, int outBufLen)
+ {
+-	void* pModule;
+-	g_pLTClient->GetEngineHook("cres_hinstance",&pModule);
+-	HMODULE hModule = (HINSTANCE)pModule;
+-
+-	*outBuf = '\0';
+-
+-    if (hModule)
+-    {
+-		uint32 nBytes = LoadString(hModule, messageCode, (char*)outBuf, outBufLen);
+-    }
++	Utf8::Copy(outBuf, GetResourceString(messageCode).c_str(), outBufLen);
+ }
+ 
+ static char s_szStringBuffer[kMaxStringBuffer];
+ char* FormatTempString(int messageCode, ...)
+ {
+-    va_list marker;
+-
+-	void* pModule;
+-	g_pLTClient->GetEngineHook("cres_hinstance",&pModule);
+-	HMODULE hModule = (HINSTANCE)pModule;
+-
+-	s_szStringBuffer[0] = '\0';
+-
+-    if (hModule)
+-    {
+-        va_start(marker, messageCode);
+-
+-		char tmpBuffer[kMaxStringBuffer];
+-		uint32 nBytes = LoadString(hModule, messageCode, tmpBuffer, sizeof(tmpBuffer));
+-		if (nBytes)
+-		{
+-			FormatMessage(FORMAT_MESSAGE_FROM_STRING,tmpBuffer,0,0,s_szStringBuffer,sizeof(s_szStringBuffer),&marker);
+-		}
+-
+-        va_end(marker);
+-
+-    }
+-
++	// An argument may point to the buffer, the result is copied after it was used
++	va_list marker;
++	va_start(marker, messageCode);
++	Utf8::Copy(s_szStringBuffer, FormatInserts(GetResourceString(messageCode), marker).c_str(), sizeof(s_szStringBuffer));
++	va_end(marker);
+ 	return s_szStringBuffer;
+-
+ }
+ 
+ char* LoadTempString(int messageCode)
+ {
+-	void* pModule;
+-	g_pLTClient->GetEngineHook("cres_hinstance",&pModule);
+-	HMODULE hModule = (HINSTANCE)pModule;
+-
+-	s_szStringBuffer[0] = '\0';
+-
+-    if (hModule)
+-    {
+-		uint32 nBytes = LoadString(hModule, messageCode, s_szStringBuffer, sizeof(s_szStringBuffer));
+-    }
+-
++	LoadString(messageCode, s_szStringBuffer, sizeof(s_szStringBuffer));
+ 	return s_szStringBuffer;
+ }
+ 
+diff --git a/Game/ClientShellDLL/ClientShellShared/ClientUtilities.h b/Game/ClientShellDLL/ClientShellShared/ClientUtilities.h
+index a494943..eb1faaa 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ClientUtilities.h
++++ b/Game/ClientShellDLL/ClientShellShared/ClientUtilities.h
+@@ -105,7 +105,7 @@ void PlayWeaponSound(WEAPON const *pWeapon, const LTVector &vPos, PlayerSoundId
+ LTRESULT SendEmptyServerMsg(uint32 nMsgID, uint32 nFlags = MESSAGE_GUARANTEED);
+ 
+ //load and/or format a string from CRes
+-const int kMaxStringBuffer = 2048;
++const int kMaxStringBuffer = 8192;
+ void FormatString(int messageCode, char *outBuf, int outBufLen,  ...);
+ void LoadString(int messageCode, char *outBuf, int outBufLen);
+ 
+diff --git a/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp b/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp
+index e22b1ff..178fb47 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ClientWeapon.cpp
+@@ -1189,7 +1189,7 @@ void CClientWeapon::ChangeAmmoWithReload( uint8 nNewAmmoId, bool bForce /*=false
+ 
+ 			if (strlen(m_pAmmo->szShortName))
+ 			{
+-				char szMsg[128];
++				char szMsg[512];
+ 				FormatString(IDS_CHANGING_AMMO, szMsg, sizeof(szMsg), m_pAmmo->szShortName);
+ 				std::string icon = m_pAmmo->GetNormalIcon();
+ 				g_pPickupMsgs->AddMessage(szMsg, icon.c_str());
+diff --git a/Game/ClientShellDLL/ClientShellShared/Credits.cpp b/Game/ClientShellDLL/ClientShellShared/Credits.cpp
+index fb650d7..e37ca56 100644
+--- a/Game/ClientShellDLL/ClientShellShared/Credits.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/Credits.cpp
+@@ -77,7 +77,7 @@ LTBOOL CCredit::Init(char* sBuf)
+ 
+ 	// Parse the text buffer and add each line as a separate string...
+ 
+-	char sString[256];
++	char sString[1024];
+ 	int  i = 0;
+ 
+ 	while (*sBuf)
+@@ -90,15 +90,13 @@ LTBOOL CCredit::Init(char* sBuf)
+ 
+ 			while (((*sBuf == '\n') || (*sBuf == '\r'))) 
+ 			{
+-				sBuf = (char*)_mbsinc((const unsigned char*)sBuf);
++				sBuf++;
+ 			};
+ 		}
+ 		else
+ 		{
+-			int nCount = _mbsnbcnt((const unsigned char*)sBuf,1);
+-			memcpy(&sString[i], sBuf, nCount);
+-			i += nCount;
+-			sBuf = (char*)_mbsinc((const unsigned char*)sBuf);
++			if (i < sizeof(sString) - 1) sString[i++] = *sBuf;
++			sBuf++;
+ 		}
+ 	}
+ 	sString[i] = '\0';
+@@ -150,7 +148,7 @@ LTBOOL CCredit::AddString(char* sString)
+ 
+ 	if (strncmp(sString, ">TIME:", 6) == 0)
+ 	{
+-		if (_mbstrlen(sString) > 6)
++		if (strlen(sString) > 6)
+ 		{
+ 			m_fHoldTime = (float)atof(&sString[6]);
+ 			return(LTTRUE);
+diff --git a/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.cpp b/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.cpp
+index 5f126ce..1e55627 100644
+--- a/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.cpp
+@@ -24,9 +24,23 @@
+ 	#include "InterfaceMgr.h"
+ 	#include "PopupMgr.h"
+ 	#include "TargetMgr.h"
++	#include "UnicodeFont.h"
+ 	
+ extern VarTrack g_vtProgressBarScaleToSkills;
+ 
++// The part of a coded message behind the title
++static const char* GetCodedBody( char *pszBuffer, uint32 nSize, uint32 nCodeID )
++{
++	LoadString( nCodeID, pszBuffer, nSize );
++	const char *pBody = strchr( pszBuffer, '@' );
++	return pBody ? pBody + 1 : pszBuffer;
++}
++
++static bool IsCoded( uint32 c )
++{
++	return c != ' ' && c != '\n' && c != '@';
++}
++
+ // ----------------------------------------------------------------------- //
+ //
+ //  ROUTINE:	CGadgetDisabler::Update
+@@ -162,36 +176,26 @@ void CGadgetDisabler::Update( )
+ 		}
+ 		else if( m_bDisabling )
+ 		{
+-			char szString[512] = {0};
+-			LoadString( m_dwCodeID, szString, sizeof(szString) );
+-			char *pBody = strchr(szString,'@');
+-			if (pBody)
+-			{
+-				++pBody;
+-			}
+-			else
+-			{
+-				pBody = szString;
+-			}
++			char szString[2048] = {0};
++			const char *pBody = GetCodedBody( szString, sizeof(szString), m_dwCodeID );
++			char szText[2048] = {0};
+ 
+-			
+-			for( uint32 i = 0; i < strlen( pBody ); ++i )
++			for( uint32 i = 0; i < kMaxCodedText; ++i )
+ 			{
+-				if( pBody[i] != ' ' && pBody[i] != '\n' && pBody[i] != '@' )
+-				{
+-					// As the percent of disabling left decreases, decrypt more of the text...
+-
+-					if( (m_szCodedText[i] != pBody[i]) &&  (GetRandom( GetRandom(0,1), nVal ) == 0) )
+-						m_szCodedText[i] = pBody[i];
+-				}
+-				else
+-				{
+-					m_szCodedText[i] = pBody[i];
+-				}
++				uint32 c = Utf8::Next( pBody );
++				if( !c )
++					break;
++
++				// As the percent of disabling left decreases, decrypt more of the text...
++
++				if( !IsCoded( c ) || ((m_nCodedText[i] != c) && (GetRandom( GetRandom(0,1), nVal ) == 0)) )
++					m_nCodedText[i] = c;
++
++				if( !m_nCodedText[i] || !Utf8::Append( szText, sizeof(szText), m_nCodedText[i] ) )
++					break;
+ 			}
+-			m_szCodedText[i] = NULL;
+ 
+-			g_pPopup->Show( 2, m_szCodedText );
++			g_pPopup->Show( 2, szText );
+ 		}
+ 	}
+ 	else if( m_pGTInfo->m_eTargetType == eInvisibleInk )
+@@ -203,7 +207,7 @@ void CGadgetDisabler::Update( )
+ 		}
+ 		else if( m_bDisabling )
+ 		{
+-			char szString[512] = {0};
++			char szString[2048] = {0};
+ 			LoadString( m_dwCodeID, szString, sizeof(szString) );
+ 
+ 			POPUP *pPopup = g_pPopupMgr->GetPopup( 4 );
+@@ -271,33 +275,34 @@ void CGadgetDisabler::OnGadgetTargetMessage( ILTMessage_Read *pMsg )
+ 	{
+ 		// Randomize the coded text but base it off of the structure of the real text...
+ 
+-		memset( m_szCodedText, 0, ARRAY_LEN(m_szCodedText) );
++		memset( m_nCodedText, 0, sizeof(m_nCodedText) );
+ 
+-		char szString[512] = {0};
+-		LoadString( m_dwCodeID, szString, ARRAY_LEN(szString) );
++		char szString[2048] = {0};
++		const char *pBody = GetCodedBody( szString, sizeof(szString), m_dwCodeID );
+ 
+-		char szCharSet[512] = {0};
++		char szCharSet[2048] = {0};
+ 		LoadString( IDS_DECODEMSG_CHARSET, szCharSet, ARRAY_LEN(szCharSet) );
+-		uint32 nCharSetLen = strlen( szCharSet );
+-			
+-		for( uint32 i = 0; i < strlen( szString ); ++i )
++		int nCharSetLen = Utf8::Length( szCharSet );
++
++		for( uint32 i = 0; i < kMaxCodedText; ++i )
+ 		{
+-			if( szString[i] != ' ' && szString[i] != '\n' && szString[i] != '@' )
+-			{
+-				char randChar = 'X';
++			uint32 c = Utf8::Next( pBody );
++			if( !c )
++				break;
+ 
+-				// Get a random character from the character set...
++			m_nCodedText[i] = c;
++			if( !IsCoded( c ) )
++				continue;
+ 
+-				if( szCharSet[0] && nCharSetLen > 0 )
+-				{
+-					randChar = szCharSet[GetRandom( 0, nCharSetLen - 1 )];
+-				}
+-				 
+-				m_szCodedText[i] = randChar;
+-			}
+-			else
++			// Get a random character of the same width from the character set, so that the lines keep their length
++
++			m_nCodedText[i] = 'X';
++			for( int nTry = 0; nTry < 50 && nCharSetLen > 0; ++nTry )
+ 			{
+-				m_szCodedText[i] = szString[i];
++				uint32 nRandom = Utf8::At( szCharSet, GetRandom( 0, nCharSetLen - 1 ) );
++				m_nCodedText[i] = nRandom;
++				if( (nRandom >= 0x2000) == (c >= 0x2000) )
++					break;
+ 			}
+ 		}
+ 	}
+diff --git a/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.h b/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.h
+index fccc8a7..66bd225 100644
+--- a/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.h
++++ b/Game/ClientShellDLL/ClientShellShared/GadgetDisabler.h
+@@ -27,7 +27,7 @@ class CGadgetDisabler
+ 				m_fTotalTime	( 0.0f ),
+ 				m_dwCodeID		( 0 )
+ 		{
+-			m_szCodedText[0] = '\0';
++			m_nCodedText[0] = 0;
+ 		};
+ 
+ 		~CGadgetDisabler( ) {};
+@@ -51,7 +51,8 @@ class CGadgetDisabler
+ 		LTBOOL		m_bDisabling;
+ 		LTFLOAT		m_fTotalTime;
+ 		uint32		m_dwCodeID;
+-		char		m_szCodedText[512];
++		enum { kMaxCodedText = 512 };
++		uint32		m_nCodedText[kMaxCodedText];
+ };
+ 
+ #endif // __GADGET_DISABLER_H__
+\ No newline at end of file
+diff --git a/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp b/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
+index ea616e1..e37e9e4 100644
+--- a/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/GameClientShell.cpp
+@@ -12,6 +12,7 @@
+ 
+ #include "stdafx.h"
+ #include "GameClientShell.h"
++#include "TextInput.h"
+ #include "InterfaceMgr.h"
+ #include "PlayerMgr.h"
+ #include "AssertMgr.h"
+@@ -1127,7 +1128,7 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
+ 				//to create a HWTnL device. This can be caused by them not having a TnL device, or by
+ 				//them not having DX8.1. We will let them choose if they want to exit or attempt to 
+ 				//create a SWTnL device
+-				char pszNoTnLWarningBuff[512];
++				char pszNoTnLWarningBuff[2048];
+ 				FormatString(IDS_APP_UNABLE_TO_CREATE_HW_TNL_DEVICE, pszNoTnLWarningBuff, sizeof(pszNoTnLWarningBuff), GAME_NAME);
+ 
+ 				if (MessageBox(g_hMainWnd, pszNoTnLWarningBuff, GAME_NAME, MB_OKCANCEL) == IDCANCEL)
+@@ -1154,7 +1155,7 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
+ 
+ 					if (g_pLTClient->SetRenderMode(&rMode) != LT_OK)
+ 					{
+-						char pszErrorBuffer[256];
++						char pszErrorBuffer[1024];
+ 						FormatString(IDS_APP_SHUTDOWN_1, pszErrorBuffer, sizeof(pszErrorBuffer), GAME_NAME);
+ 
+ 						// Okay, that didn't work, looks like we're stuck with software...
+@@ -1930,6 +1931,9 @@ void CGameClientShell::PostUpdate()
+ 
+ 	// Clear wheel delta
+ 	g_pGameInputMgr->SetWheelDelta(0);
++
++	if (g_hMainWnd)
++		TextInput::Update(g_hMainWnd);
+ }
+ 
+ // ----------------------------------------------------------------------- //
+@@ -4597,6 +4601,10 @@ void DefaultModelHook (ModelHookData *pData, void *pUser)
+ // --------------------------------------------------------------------------- //
+ LRESULT CALLBACK HookedWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+ {
++	LRESULT lResult;
++	if (g_pInterfaceMgr && TextInput::HandleMessage(hWnd, uMsg, wParam, lParam, lResult))
++		return lResult;
++
+ 	switch(uMsg)
+ 	{
+ 		HANDLE_MSG(hWnd, WM_LBUTTONUP, CGameClientShell::OnLButtonUp);
+@@ -4787,6 +4795,9 @@ BOOL HookWindow()
+ 	
+ 	if (g_SDLWindow) {
+ 		g_pLTClient->CPrint("SDL2 found and hooked window!");
++
++		// SDL would keep the messages of input methods for itself
++		SDL_StopTextInput();
+ 	}
+ 	else {
+ 		SDL_Log("Error hooking window: %s", SDL_GetError());
+@@ -4854,7 +4865,7 @@ void CGameClientShell::HandleWeaponPickup(uint8 nWeaponID, bool bSuccess /* = tr
+ 	WEAPON const *pWeapon = g_pWeaponMgr->GetWeapon(nWeaponID);
+ 	if (!pWeapon) return;
+ 
+-	char szMsg[128] = "";
++	char szMsg[512] = "";
+ 	if (bSuccess)
+ 	{
+ 		if (g_pPlayerStats->HaveWeapon(nWeaponID) && g_pPlayerMgr->IsSearching())
+@@ -4912,11 +4923,11 @@ void CGameClientShell::HandleGearPickup(uint8 nGearId, bool bSuccess /* = true *
+ 	int nNameId = pGear->nNameId;
+ 	if (!nNameId) return;
+ 
+-	char szName[64];
++	char szName[256];
+ 	LoadString(nNameId,szName,sizeof(szName));
+ 	if (!strlen(szName)) return;
+ 
+-	char szMsg[128] = "";
++	char szMsg[512] = "";
+ 	if (bSuccess)
+ 	{
+ 		FormatString(IDS_GEARPICKUP,szMsg,sizeof(szMsg),szName);
+@@ -4951,11 +4962,11 @@ void CGameClientShell::HandleModPickup(uint8 nModId, bool bSuccess /* = true */)
+ 	int nNameId = pMod->nNameId;
+ 	if (!nNameId) return;
+ 
+-	char szName[64];
++	char szName[256];
+ 	LoadString(nNameId,szName,sizeof(szName));
+ 	if (!strlen(szName)) return;
+     
+-	char szMsg[128] = "";
++	char szMsg[512] = "";
+ 	if (bSuccess)
+ 	{
+ 		FormatString(IDS_MODPICKUP,szMsg,sizeof(szMsg),szName);
+diff --git a/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp b/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp
+index 0434424..666604e 100644
+--- a/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/GameInputMgr.cpp
+@@ -1103,7 +1103,7 @@ bool GameInputMgr::TrackDevice(DeviceInput* pInputAttay, uint32_t* pInOut)
+ 
+ 	for (auto nDeviceType : g_pGameInputMgr->m_DeviceTrackingList)
+ 	{
+-		if (*pInOut > nArraySize)
++		if (*pInOut >= nArraySize)
+ 		{
+ 			break;
+ 		}
+@@ -1118,7 +1118,7 @@ bool GameInputMgr::TrackDevice(DeviceInput* pInputAttay, uint32_t* pInOut)
+ 
+ 		for (auto pBinding : g_pGameInputMgr->m_pAvailableObjects)
+ 		{
+-			if (*pInOut > nArraySize)
++			if (*pInOut >= nArraySize)
+ 			{
+ 				break;
+ 			}
+@@ -1282,6 +1282,7 @@ DeviceObject* GameInputMgr::GetDeviceObjects(uint32_t nDeviceFlags)
+ 
+ 	for (auto pBinding : g_pGameInputMgr->m_pAvailableObjects)
+ 	{
++		nDeviceType = DEVICE_TYPE_UNKNOWN;
+ 		DeviceObject* pDeviceObject = new DeviceObject();
+ 		if (!pDeviceObject)
+ 		{
+@@ -1396,7 +1397,7 @@ DeviceObject* GameInputMgr::GetDeviceObjects(uint32_t nDeviceFlags)
+ 					pDeviceObject->m_RangeHigh = 32768.0f;
+ 					pDeviceObject->m_ObjectType = CONTROLTYPE_ZAXIS;
+ 				}
+-				else if (pBinding->nMouseAxis == SDL_CONTROLLER_AXIS_TRIGGERLEFT)
++				else if (pBinding->nMouseAxis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
+ 				{
+ 					pDeviceObject->m_RangeLow = 0.0f;
+ 					pDeviceObject->m_RangeHigh = 32768.0f;
+diff --git a/Game/ClientShellDLL/ClientShellShared/HUDChatInput.h b/Game/ClientShellDLL/ClientShellShared/HUDChatInput.h
+index 18a2d5b..8fdee7d 100644
+--- a/Game/ClientShellDLL/ClientShellShared/HUDChatInput.h
++++ b/Game/ClientShellDLL/ClientShellShared/HUDChatInput.h
+@@ -14,7 +14,7 @@
+ #include "BaseHUDItem.h"
+ #include "LTGUIMgr.h"
+ 
+-const int kMaxChatLength = 64;
++const int kMaxChatLength = 192;
+ const int kMaxChatHistory = 25;
+ 
+ //******************************************************************************************
+@@ -59,8 +59,8 @@ private:
+ 	CUIPolyString*	m_pStr;
+ 
+ 
+-	char			m_szChatStr[kMaxChatLength];
+-	char			m_szChatHistory[kMaxChatHistory][kMaxChatLength];
++	char			m_szChatStr[kMaxChatLength+1];
++	char			m_szChatHistory[kMaxChatHistory][kMaxChatLength+1];
+ 
+ 	int				m_nHistory;
+ 
+diff --git a/Game/ClientShellDLL/ClientShellShared/HUDDecision.cpp b/Game/ClientShellDLL/ClientShellShared/HUDDecision.cpp
+index f1b7118..6b189dc 100644
+--- a/Game/ClientShellDLL/ClientShellShared/HUDDecision.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/HUDDecision.cpp
+@@ -143,7 +143,7 @@ void CHUDDecision::Show(ILTMessage_Read *pMsg)
+ 		LTIntPt offset = m_Offset;
+ 		for (i=0; i < MAX_DECISION_CHOICES; i++)
+ 		{
+-			char szStr[256] = "";
++			char szStr[1024] = "";
+ 			if (nID[i])
+ 			{
+ 				LoadString(nID[i],szStr,sizeof(szStr));
+diff --git a/Game/ClientShellDLL/ClientShellShared/HUDScores.cpp b/Game/ClientShellDLL/ClientShellShared/HUDScores.cpp
+index 608a8de..21be603 100644
+--- a/Game/ClientShellDLL/ClientShellShared/HUDScores.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/HUDScores.cpp
+@@ -157,7 +157,7 @@ void CHUDScores::Update()
+ 			CTeam* pTeam = CTeamMgr::Instance().GetTeam(team);
+ 			if (!pTeam) continue;
+ 			
+-			char szTmp[128];
++			char szTmp[256];
+ 			sprintf(szTmp,"%s : %d",pTeam->GetName(),pTeam->GetScore());
+ 			m_Team[team].SetString(szTmp);
+ 
+@@ -184,7 +184,7 @@ void CHUDScores::Update()
+ 	CLIENT_INFO* pCI = pCIMgr->GetFirstClient();
+ 	int nTotal = 0;
+ 	int count[kNumTeams] = {0,0};
+-	char szTmp[64] = "";
++	char szTmp[256] = "";
+ 	uint16 nHeight[kNumTeams];
+ 	nHeight[0] = m_Server.GetBaseHeight() + m_Header[0].GetBaseHeight() + m_Team[0].GetBaseHeight() + 24;
+ 	nHeight[1] = m_Team[1].GetBaseHeight() + m_Header[1].GetBaseHeight() + 16;
+diff --git a/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp b/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp
+index ac15e26..d15e69a 100644
+--- a/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/HUDSubtitles.cpp
+@@ -10,6 +10,7 @@
+ #include "stdafx.h"
+ #include "HUDMgr.h"
+ #include "HUDSubtitles.h"
++#include "UnicodeFont.h"
+ #include "PlayerMgr.h"
+ #include "InterfaceMgr.h"
+ #include "VarTrack.h"
+@@ -233,7 +234,12 @@ LTBOOL CHUDSubtitles::Show(int nStringId, LTVector vSpeakerPos, LTFLOAT fRadius,
+ 	m_fDuration = fDuration;
+ 
+ 	if (m_fDuration < 0.0f)
+-		m_fDuration = 0.04f * (float)m_pText->GetLength();
++	{
++		// A Chinese character stands for two to three letters
++		m_fDuration = 0.0f;
++		for (const char *p = pStr; *p; )
++			m_fDuration += Utf8::Next(p) < 0x2E80 ? 0.04f : 0.1f;
++	}
+ 
+ 
+ 	ApplyPosition(g_pInterfaceResMgr->GetYRatio(), g_pInterfaceResMgr->Get4x3Offset());
+diff --git a/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp b/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
+index 0111858..cc44a27 100644
+--- a/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp
+@@ -1787,8 +1787,8 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 							
+ 							if (nTeamId != INVALID_TEAM && nOldTeam != INVALID_TEAM)
+ 							{
+-								char szTmp[128] = "";
+-								char szTeam[32] = "";
++								char szTmp[512] = "";
++								char szTeam[128] = "";
+ 								static uint32 dwTeamID[] = { IDS_TEAM_1, IDS_TEAM_2, };
+ 								LoadString( dwTeamID[nTeamId], szTeam, ARRAY_LEN(szTeam) );
+ 
+@@ -1902,7 +1902,7 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 			CLIENT_INFO *pVictim = m_ClientInfo.GetClientByID(nVictim);
+ 			CLIENT_INFO *pScorer = m_ClientInfo.GetClientByID(nScorer);
+ 
+-            char szTmp[128] = "";
++            char szTmp[512] = "";
+ 			if (nVictim == nLocalID)
+ 			{
+ 				// Scored againsts self.
+@@ -2009,7 +2009,7 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 				else
+ 				{
+ 
+-					char szTemp[256];
++					char szTemp[512];
+ 					sprintf(szTemp,"%s : %s", m_ClientInfo.GetPlayerName(clientID), szMessage);
+ 
+ 					if( IsTeamGameType() && nTeam != INVALID_TEAM )
+@@ -2171,9 +2171,9 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 
+ 					// Build the string to display...
+ 
+-					char szTransmission[256] = {0};
+-					char szTeam[32] = {0};
+-					char szPiece[32] = {0};
++					char szTransmission[1024] = {0};
++					char szTeam[128] = {0};
++					char szPiece[128] = {0};
+ 
+ 					LoadString( dwTeamID[nTeam], szTeam, ARRAY_LEN(szTeam) );
+ 
+@@ -2197,12 +2197,12 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 					if( nTeam >= MAX_TEAMS )
+ 						return LTFALSE;
+ 
+-					char szTeam[32] = {0};
++					char szTeam[128] = {0};
+ 					static uint32 dwTeamID[] = { IDS_TEAM_1, IDS_TEAM_2, };
+ 					LoadString( dwTeamID[nTeam], szTeam, ARRAY_LEN(szTeam) );
+ 
+ 					// Build the string to display...
+-					char szTransmission[256] = {0};
++					char szTransmission[1024] = {0};
+                     FormatString( IDS_DOOMSDAY_DEVICE_COMPLETED, szTransmission, ARRAY_LEN( szTransmission ), szTeam );
+ 
+ 					g_pTransmission->Show( szTransmission );
+@@ -2222,12 +2222,12 @@ LTBOOL CInterfaceMgr::OnMessage(uint8 messageID, ILTMessage_Read *pMsg)
+ 					if( Piece >= kDoomsDay_MAXTYPES )
+ 						return LTFALSE;
+ 
+-					char szPiece[32] = {0};
++					char szPiece[128] = {0};
+ 					LoadString( dwPieceID[Piece], szPiece, ARRAY_LEN(szPiece) );
+ 
+ 					// Build the string to display...
+ 					
+-					char szTransmission[256] = {0};
++					char szTransmission[1024] = {0};
+                     FormatString( IDS_DOOMSDAY_RESPAWNED, szTransmission, ARRAY_LEN( szTransmission ), szPiece );
+ 
+ 					g_pChatMsgs->AddMessage( szTransmission );
+@@ -6110,7 +6110,7 @@ void CInterfaceMgr::Disconnected(uint32 nDisconnectFlag)
+ 		if (!m_bIntentionalDisconnect)
+ 		{
+ 			MBCreate mb;
+-			char szMsg[1024] = "";
++			char szMsg[4096] = "";
+ 			LoadString( nMsgId, szMsg, sizeof(szMsg));
+ 			ShowMessageBox(szMsg,&mb);
+ 		}
+diff --git a/Game/ClientShellDLL/ClientShellShared/InterfaceResMgr.cpp b/Game/ClientShellDLL/ClientShellShared/InterfaceResMgr.cpp
+index f67c658..f58ec37 100644
+--- a/Game/ClientShellDLL/ClientShellShared/InterfaceResMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/InterfaceResMgr.cpp
+@@ -11,6 +11,7 @@
+ #include "stdafx.h"
+ #include "gameclientshell.h"
+ #include "InterfaceResMgr.h"
++#include "UnicodeFont.h"
+ #include "ClientButeMgr.h"
+ #include "ConsoleMgr.h"
+ 
+@@ -372,6 +373,9 @@ void CInterfaceResMgr::ScreenDimsChanged()
+ 	m_fXRatio = (LTFLOAT)currentMode.m_Width / 640.0f;
+ 	m_fYRatio = (LTFLOAT)currentMode.m_Height / USABLE_HEIGHT_F;
+ 
++	if (m_dwScreenWidth != currentMode.m_Width || m_dwScreenHeight != currentMode.m_Height)
++		UnicodeFont::Reset();
++
+ 	m_dwScreenWidth = currentMode.m_Width;
+ 	m_dwScreenHeight = currentMode.m_Height;
+ 
+diff --git a/Game/ClientShellDLL/ClientShellShared/LoadingScreen.cpp b/Game/ClientShellDLL/ClientShellShared/LoadingScreen.cpp
+index 7e31221..920b7c9 100644
+--- a/Game/ClientShellDLL/ClientShellShared/LoadingScreen.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/LoadingScreen.cpp
+@@ -283,7 +283,7 @@ LTBOOL CLoadingScreen::Init()
+ 		if( g_pClientMultiplayerMgr->IsConnectedToRemoteServer( ))
+ 		{
+ 			// Make a loading string using the IP to be joined.
+-			char szLoadingString[256];
++			char szLoadingString[1024];
+ 
+ 			if (strlen(g_pClientMultiplayerMgr->GetStartGameRequest( ).m_HostInfo.m_sName))
+ 			{
+diff --git a/Game/ClientShellDLL/ClientShellShared/MenuIntel.cpp b/Game/ClientShellDLL/ClientShellShared/MenuIntel.cpp
+index f0e3a34..ee36408 100644
+--- a/Game/ClientShellDLL/ClientShellShared/MenuIntel.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/MenuIntel.cpp
+@@ -10,6 +10,7 @@
+ 
+ #include "stdafx.h"
+ #include "MenuIntel.h"
++#include "UnicodeFont.h"
+ #include "InterfaceMgr.h"
+ #include "ClientResShared.h"
+ #include "MissionMgr.h"
+@@ -94,7 +95,7 @@ void CMenuIntel::OnFocus(LTBOOL bFocus)
+ 	{
+ 		uint16 nextItem = 0;
+ 		CIntelItemList *pList = g_pPlayerStats->GetIntelList();
+-		char szTemp[512] = "";
++		char szTemp[4096] = "";
+ 		for (uint16 i = 0; i < pList->GetCount(); i++)
+ 		{
+ 			uint16 nIndex = (pList->GetCount() - i) - 1;
+@@ -167,13 +168,16 @@ void CMenuIntel::GetIntelName(uint32 nTextId, char *pBuf, int nBufSize)
+ 	}
+ 	else
+ 	{
+-		char* pTok = strtok(pBuf,"\n\t,");
+-		int i = 24;
+-		int len = strlen(pBuf);
+-		if (len <= i) i = len;
+-		for (int j = 0; j < 3; j++)
+-			pBuf[i+j] = '.';
+-		pBuf[i+j] = 0;
++		// No title, use the start of the text
++		strtok(pBuf,"\n\t,");
++		pBuf[strcspn(pBuf, "\r")] = 0;
++		const char *p = pBuf;
++		float fWidth = 0.0f;
++		while (*p && fWidth < 24.0f)
++			fWidth += Utf8::Next(p) < 0x2E80 ? 1.0f : 2.0f;
++		pBuf[p - pBuf] = 0;
++		if (strlen(pBuf) + 4 <= (size_t)nBufSize)
++			strcat(pBuf, "...");
+ 		
+ 	}
+ };
+diff --git a/Game/ClientShellDLL/ClientShellShared/MenuInventory.cpp b/Game/ClientShellDLL/ClientShellShared/MenuInventory.cpp
+index cec0a4e..ce93226 100644
+--- a/Game/ClientShellDLL/ClientShellShared/MenuInventory.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/MenuInventory.cpp
+@@ -169,7 +169,7 @@ uint32 CMenuInventory::OnCommand(uint32 nCommand, uint32 nParam1, uint32 nParam2
+ 				if (g_pPlayerStats->GetAmmoCount(nAmmoID))
+ 				{
+ 					AMMO const *pAmmo = g_pWeaponMgr->GetAmmo(nAmmoID);
+-					char szAmmoStr[64];
++					char szAmmoStr[256];
+ 					if (pWeapon->bInfiniteAmmo)
+ 					{
+ 						LTStrCpy(szAmmoStr,pAmmo->szLongName,sizeof(szAmmoStr));
+@@ -179,7 +179,7 @@ uint32 CMenuInventory::OnCommand(uint32 nCommand, uint32 nParam1, uint32 nParam2
+ 						sprintf(szAmmoStr,"%s : %d/%d",pAmmo->szLongName,g_pPlayerStats->GetAmmoCount(nAmmoID),pAmmo->GetMaxAmount(LTNULL));
+ 					}
+ 
+-					char szFinalAmmoStr[128];
++					char szFinalAmmoStr[512];
+ 					sprintf(szFinalAmmoStr, "%s %s",LoadTempString(IDS_SELECT_AMMO_TEXT), szAmmoStr);
+ 
+ 					CLTGUITextCtrl *pCtrl = debug_new(CLTGUITextCtrl);
+diff --git a/Game/ClientShellDLL/ClientShellShared/MenuMission.cpp b/Game/ClientShellDLL/ClientShellShared/MenuMission.cpp
+index e8d81e1..c516111 100644
+--- a/Game/ClientShellDLL/ClientShellShared/MenuMission.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/MenuMission.cpp
+@@ -237,7 +237,7 @@ void CMenuMission::OnFocus(LTBOOL bFocus)
+ 				//otherwise, grab one from the cache
+ 				pCtrl = (CObjectiveCtrl*)m_Objectives[numItems];
+ 				m_List.AddControl(pCtrl);
+-				char szString[256] = "";
++				char szString[2048] = "";
+ 				LoadString(objID,szString,sizeof(szString));
+ 				strcat(szString,szOptional);
+ 
+@@ -361,7 +361,7 @@ uint16 CMenuMission::AddObjectiveControl (int stringID, LTBOOL bCompleted, LTBOO
+ 
+ 	CObjectiveCtrl* pCtrl=debug_new(CObjectiveCtrl);
+ 
+-	char szString[256] = "";
++	char szString[2048] = "";
+ 	LoadString(stringID,szString,sizeof(szString));
+ 
+ 	if (!bCompleted && bOptional)
+diff --git a/Game/ClientShellDLL/ClientShellShared/MessageBox.cpp b/Game/ClientShellDLL/ClientShellShared/MessageBox.cpp
+index 44e3b62..4366fe7 100644
+--- a/Game/ClientShellDLL/ClientShellShared/MessageBox.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/MessageBox.cpp
+@@ -31,10 +31,10 @@ class CLTGUIAutoSoundTextCtrl : public CLTGUITextCtrl
+ 
+ namespace
+ {
+-	char szOK[8] = "";
+-	char szCancel[16] = "";
+-	char szYes[8] = "";
+-	char szNo[8] = "";
++	char szOK[32] = "";
++	char szCancel[32] = "";
++	char szYes[32] = "";
++	char szNo[32] = "";
+ 	const uint8 kIndent = 8;
+ 	const uint16 kBaseWidth = 320;
+ 	const uint16 kBaseHeight = 200;
+@@ -114,7 +114,7 @@ LTBOOL CMessageBox::Init()
+ 	m_pText->Enable(LTFALSE);
+ 
+ 	m_pEdit = debug_new(CLTGUIEditCtrl);
+-    if (!m_pEdit->Create(g_pLTClient, CMD_OK, pFont, nFontSize, 60, this))
++    if (!m_pEdit->Create(g_pLTClient, CMD_OK, pFont, nFontSize, 255, this))
+ 	{
+ 		debug_delete(m_pEdit);
+ 		m_pEdit = LTNULL;
+diff --git a/Game/ClientShellDLL/ClientShellShared/MessageBox.h b/Game/ClientShellDLL/ClientShellShared/MessageBox.h
+index f853a7c..9adea9f 100644
+--- a/Game/ClientShellDLL/ClientShellShared/MessageBox.h
++++ b/Game/ClientShellDLL/ClientShellShared/MessageBox.h
+@@ -39,7 +39,7 @@ typedef struct MBCreate_t
+ 		pData = LTNULL;
+ 
+ 		pString = LTNULL;
+-		nMaxChars = CLTGUIEditCtrl::kMaxLength; 
++		nMaxChars = 64; 
+ 		eInput = CLTGUIEditCtrl::kInputAll;
+ 	};
+ 
+diff --git a/Game/ClientShellDLL/ClientShellShared/PopupText.cpp b/Game/ClientShellDLL/ClientShellShared/PopupText.cpp
+index 5d5ff95..73e8450 100644
+--- a/Game/ClientShellDLL/ClientShellShared/PopupText.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/PopupText.cpp
+@@ -119,7 +119,7 @@ void CPopupText::DisplayPopup(uint8 nPopupId, char *pText, uint32 nTextId)
+ 	}
+ 	else
+ 	{
+-		char szString[1024] = "";
++		char szString[8192] = "";
+ 		LoadString(nTextId,szString,sizeof(szString));
+ 
+ 		char *pBody = strchr(szString,'@');
+diff --git a/Game/ClientShellDLL/ClientShellShared/ProfileMgr.cpp b/Game/ClientShellDLL/ClientShellShared/ProfileMgr.cpp
+index 0bff7d3..abb4ed4 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ProfileMgr.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ProfileMgr.cpp
+@@ -61,8 +61,8 @@ namespace
+ 		"","",""
+ 	};
+ 
+-	char szWheelUp[32] = "";
+-	char szWheelDown[32] = "";
++	char szWheelUp[64] = "";
++	char szWheelDown[64] = "";
+ 
+ 	char szJoyLookUp[32] = "";
+ 	char szJoyLookDown[32] = "";
+@@ -1779,7 +1779,8 @@ LTBOOL CProfileMgr::Init()
+ 		return LTFALSE;
+ 
+ 
+-	LoadString(IDS_PLAYER,szDefProfileName,sizeof(szDefProfileName));
++	// The profile name is also a file name, it stays the same in every language.
++	LTStrCpy(szDefProfileName, "Player", sizeof(szDefProfileName));
+ 
+ 
+ 
+@@ -2238,8 +2239,7 @@ bool GetDefaultSessionName( GameType eGameType, char* pszSessionName, uint32 nSe
+ 			break;
+ 	}
+ 
+-	strncpy( pszSessionName, LoadTempString( nStringId ), nSessionNameLen );
+-	pszSessionName[ nSessionNameLen - 1 ] = '\0';
++	LTStrCpy( pszSessionName, LoadTempString( nStringId ), nSessionNameLen );
+ 
+ 	return true;
+ }
+diff --git a/Game/ClientShellDLL/ClientShellShared/ScreenPostload.cpp b/Game/ClientShellDLL/ClientShellShared/ScreenPostload.cpp
+index caa7d11..354b445 100644
+--- a/Game/ClientShellDLL/ClientShellShared/ScreenPostload.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/ScreenPostload.cpp
+@@ -150,7 +150,7 @@ void CScreenPostload::OnFocus(LTBOOL bFocus)
+ 			if( g_pClientMultiplayerMgr->IsConnectedToRemoteServer( ))
+ 			{
+ 				// Make a loading string using the IP to be joined.
+-				char szLoadingString[256];
++				char szLoadingString[1024];
+ 				if (strlen(g_pClientMultiplayerMgr->GetStartGameRequest( ).m_HostInfo.m_sName))
+ 				{
+ 					sprintf( szLoadingString, "%s:  %s", LoadTempString(IDS_CONNECTING_TO_SERVER), 
+diff --git a/Game/ClientShellDLL/ClientShellShared/TargetMgr.h b/Game/ClientShellDLL/ClientShellShared/TargetMgr.h
+index faec86f..68000d0 100644
+--- a/Game/ClientShellDLL/ClientShellShared/TargetMgr.h
++++ b/Game/ClientShellDLL/ClientShellShared/TargetMgr.h
+@@ -15,7 +15,7 @@
+ #include "DamageTypes.h"
+ 
+ 
+-const uint8	kMaxTargetStringLen = 64;
++const uint8	kMaxTargetStringLen = 192;
+ const uint16 kMaxDebugStringLen = 1024;
+ 
+ class CTargetMgr 
+diff --git a/Game/ClientShellDLL/ClientShellShared/TextInput.cpp b/Game/ClientShellDLL/ClientShellShared/TextInput.cpp
+new file mode 100644
+index 0000000..d9511ea
+--- /dev/null
++++ b/Game/ClientShellDLL/ClientShellShared/TextInput.cpp
+@@ -0,0 +1,91 @@
++// ----------------------------------------------------------------------- //
++//
++// MODULE  : TextInput.cpp
++//
++// PURPOSE : Typing of characters that are not on the keyboard
++//
++// ----------------------------------------------------------------------- //
++
++#include "stdafx.h"
++#include "TextInput.h"
++#include "InterfaceMgr.h"
++#include "ConsoleMgr.h"
++#include "ltguieditctrl.h"
++#include <imm.h>
++#include <vector>
++
++#pragma comment(lib, "imm32.lib")
++
++extern CInterfaceMgr*	g_pInterfaceMgr;
++extern ConsoleMgr*		g_pConsoleMgr;
++
++static void TypeText(const wchar_t *pText, int nLength)
++{
++	std::vector<char> text(nLength * 3 + 1);
++	int nText = WideCharToMultiByte(CP_UTF8, 0, pText, nLength, text.data(), (int)text.size(), NULL, NULL);
++	for (int i = 0; i < nText; i++) g_pInterfaceMgr->OnChar((unsigned char)text[i]);
++}
++
++void TextInput::Update(HWND hWnd)
++{
++	bool bWanted = CLTGUIEditCtrl::IsTyping() && !(g_pConsoleMgr && g_pConsoleMgr->IsVisible());
++	HIMC hContext = ImmGetContext(hWnd);
++	bool bActive = hContext != NULL;
++	if (hContext) ImmReleaseContext(hWnd, hContext);
++
++	if (bWanted != bActive) ImmAssociateContextEx(hWnd, NULL, bWanted ? IACE_DEFAULT : 0);
++}
++
++bool TextInput::HandleMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT &lResult)
++{
++	switch (uMsg)
++	{
++		case WM_UNICHAR:
++		{
++			// Used by input tools that send whole characters
++			lResult = (wParam == UNICODE_NOCHAR);
++			if (wParam == UNICODE_NOCHAR || wParam > 0x10FFFF) return true;
++			wchar_t wide[2] = { (wchar_t)wParam, 0 };
++			int nWide = 1;
++			if (wParam >= 0x10000)
++			{
++				wide[0] = (wchar_t)(0xD800 + ((wParam - 0x10000) >> 10));
++				wide[1] = (wchar_t)(0xDC00 + ((wParam - 0x10000) & 0x3FF));
++				nWide = 2;
++			}
++			TypeText(wide, nWide);
++			return true;
++		}
++
++		case WM_IME_COMPOSITION:
++		{
++			if (lParam & GCS_RESULTSTR)
++			{
++				// Read the text here.  As WM_CHAR it would pass through the ANSI message loop of the
++				// engine, which can't carry characters of three bytes.
++				HIMC hContext = ImmGetContext(hWnd);
++				LONG nBytes = hContext ? ImmGetCompositionStringW(hContext, GCS_RESULTSTR, NULL, 0) : 0;
++				if (nBytes > 0)
++				{
++					std::vector<wchar_t> wide(nBytes / sizeof(wchar_t));
++					ImmGetCompositionStringW(hContext, GCS_RESULTSTR, wide.data(), nBytes);
++					TypeText(wide.data(), (int)wide.size());
++				}
++				if (hContext) ImmReleaseContext(hWnd, hContext);
++				lParam &= ~GCS_RESULTSTR;
++				if (!lParam) { lResult = 0; return true; }
++			}
++		}
++		// fall through
++		case WM_IME_SETCONTEXT:
++		case WM_IME_STARTCOMPOSITION:
++		case WM_IME_ENDCOMPOSITION:
++		case WM_IME_NOTIFY:
++		{
++			// Leave the composition and candidate windows to the system
++			lResult = IsWindowUnicode(hWnd) ? DefWindowProcW(hWnd, uMsg, wParam, lParam) : DefWindowProcA(hWnd, uMsg, wParam, lParam);
++			return true;
++		}
++	}
++	return false;
++}
+diff --git a/Game/ClientShellDLL/ClientShellShared/TextInput.h b/Game/ClientShellDLL/ClientShellShared/TextInput.h
+new file mode 100644
+index 0000000..f748b68
+--- /dev/null
++++ b/Game/ClientShellDLL/ClientShellShared/TextInput.h
+@@ -0,0 +1,21 @@
++// ----------------------------------------------------------------------- //
++//
++// MODULE  : TextInput.h
++//
++// PURPOSE : Typing of characters that are not on the keyboard
++//
++// ----------------------------------------------------------------------- //
++
++#ifndef __TEXT_INPUT_H__
++#define __TEXT_INPUT_H__
++
++namespace TextInput
++{
++	// The input method is only active while something is being typed, it would swallow game keys otherwise
++	void	Update(HWND hWnd);
++
++	// Returns true if the message was handled
++	bool	HandleMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT &lResult);
++}
++
++#endif
+diff --git a/Game/ClientShellDLL/ClientShellShared/TimedText.cpp b/Game/ClientShellDLL/ClientShellShared/TimedText.cpp
+index 5a6f7d5..a6c0f98 100644
+--- a/Game/ClientShellDLL/ClientShellShared/TimedText.cpp
++++ b/Game/ClientShellDLL/ClientShellShared/TimedText.cpp
+@@ -2,6 +2,7 @@
+ #include "stdafx.h"
+ #include "TimedText.h"
+ #include "GameClientShell.h"
++#include "UnicodeFont.h"
+ 
+ // uncomment the next line if you want to do some extra debugging
+ //#define TIMEDTEXT_DEBUG
+@@ -78,7 +79,7 @@ void CTimedText::Init( TIMED_TEXT_INIT_STRUCT const &initData )
+ 		CLEARFLAG( m_flags, CTIMEDTEXTFLAG_USE_CLIP_RECT );
+ 	}
+ 	
+-	m_textLen = strlen( m_text->GetText() );
++	m_textLen = m_text->GetLength();
+ 	m_numberOfLinesBeforeScroll = initData.numberOfLinesBeforeScroll;
+ 		
+ 	// Timing Information
+@@ -86,6 +87,11 @@ void CTimedText::Init( TIMED_TEXT_INIT_STRUCT const &initData )
+ 	ASSERT( m_initialDelay >= 0 );
+ 	
+ 	m_characterDelay = initData.characterDelay;
++	if ( Utf8::Length( m_text->GetText() ) * 2 < (int)strlen( m_text->GetText() ) )
++	{
++		// Chinese text has less than half the characters
++		m_characterDelay *= 2.0f;
++	}
+ 	ASSERT( m_characterDelay >= 0 );
+ 	
+ 	m_lineDelay = initData.lineDelay;
+@@ -381,7 +387,7 @@ void CTimedText::Update()
+ 				}
+ 				
+ 			}
+-			else if ( m_text->GetText()[ textPos ] == '\n' )
++			else if ( Utf8::At( m_text->GetText(), textPos ) == '\n' )
+ 			{
+ 				// Ignore newlines completely.  We want to keep track of them so
+ 				// we know where we are in the text, but we won't do any
+diff --git a/Game/ClientShellDLL/ClientShellShared/UnicodeFont.cpp b/Game/ClientShellDLL/ClientShellShared/UnicodeFont.cpp
+new file mode 100644
+index 0000000..8eb66cc
+--- /dev/null
++++ b/Game/ClientShellDLL/ClientShellShared/UnicodeFont.cpp
+@@ -0,0 +1,916 @@
++// ----------------------------------------------------------------------- //
++//
++// MODULE  : UnicodeFont.cpp
++//
++// PURPOSE : Text system for UTF-8 strings.
++//
++// The font manager in lithtech.exe builds one texture with all characters of a
++// font and stores character indices in a byte, so it cannot hold Chinese text.
++// Here glyphs are rasterized when they are needed, at the size they have on the
++// screen, and packed into texture pages.
++//
++// A font has two faces: the original face of the game for Latin text and a
++// companion face for everything else.  The companion of X.TTF is X_SC.TTF.
++//
++// ----------------------------------------------------------------------- //
++
++#include "stdafx.h"
++#include "UnicodeFont.h"
++#include "iltfontmanager.h"
++#include <math.h>
++#include <map>
++#include <memory>
++#include <string>
++#include <unordered_map>
++#include <vector>
++
++extern ILTClient*		g_pLTClient;
++extern ILTDrawPrim*		g_pDrawPrim;
++extern ILTTexInterface*	g_pTexInterface;
++
++// ----------------------------------------------------------------------- //
++
++unsigned int Utf8::Next(const char *&p)
++{
++	const unsigned char *s = (const unsigned char*)p;
++	unsigned int cp = *s;
++	if (!cp) return 0;
++
++	int nExtra = 0;
++	if      (cp >= 0xF0 && cp < 0xF8) { nExtra = 3; cp &= 0x07; }
++	else if (cp >= 0xE0 && cp < 0xF0) { nExtra = 2; cp &= 0x0F; }
++	else if (cp >= 0xC0 && cp < 0xE0) { nExtra = 1; cp &= 0x1F; }
++	else if (cp >= 0x80) cp = '?';
++	s++;
++	while (nExtra--)
++	{
++		if ((*s & 0xC0) != 0x80) { cp = '?'; break; }
++		cp = (cp << 6) | (*s++ & 0x3F);
++	}
++	p = (const char*)s;
++	return cp;
++}
++
++int Utf8::Length(const char *psz)
++{
++	int n = 0;
++	if (psz) while (Next(psz)) n++;
++	return n;
++}
++
++unsigned int Utf8::At(const char *psz, int nChar)
++{
++	const char *p = psz + Offset(psz, nChar);
++	return Next(p);
++}
++
++int Utf8::Offset(const char *psz, int nChar)
++{
++	const char *p = psz;
++	while (nChar-- > 0 && Next(p)) {}
++	return (int)(p - psz);
++}
++
++void Utf8::Truncate(char *psz, int nBytes)
++{
++	if (!psz || nBytes <= 0) return;
++	int nLen = 0;
++	while (nLen < nBytes && psz[nLen]) nLen++;
++	if (nLen < nBytes) return;		// it fits
++	nLen = nBytes - 1;
++	while (nLen > 0 && (psz[nLen] & 0xC0) == 0x80) nLen--;
++	psz[nLen] = 0;
++}
++
++void Utf8::Copy(char *pszDest, const char *pszSrc, int nDestBytes)
++{
++	if (!pszDest || nDestBytes <= 0) return;
++	int nLen = pszSrc ? (int)strlen(pszSrc) : 0;
++	if (nLen >= nDestBytes)
++	{
++		nLen = nDestBytes - 1;
++		while (nLen > 0 && (pszSrc[nLen] & 0xC0) == 0x80) nLen--;
++	}
++	if (nLen) memmove(pszDest, pszSrc, nLen);
++	pszDest[nLen] = 0;
++}
++
++bool Utf8::Append(char *psz, int nBytes, unsigned int cp)
++{
++	char sz[5] = "";
++	if (cp < 0x80) sz[0] = (char)cp;
++	else if (cp < 0x800)
++	{
++		sz[0] = (char)(0xC0 | (cp >> 6));
++		sz[1] = (char)(0x80 | (cp & 0x3F));
++	}
++	else if (cp < 0x10000)
++	{
++		sz[0] = (char)(0xE0 | (cp >> 12));
++		sz[1] = (char)(0x80 | ((cp >> 6) & 0x3F));
++		sz[2] = (char)(0x80 | (cp & 0x3F));
++	}
++	else
++	{
++		sz[0] = (char)(0xF0 | (cp >> 18));
++		sz[1] = (char)(0x80 | ((cp >> 12) & 0x3F));
++		sz[2] = (char)(0x80 | ((cp >> 6) & 0x3F));
++		sz[3] = (char)(0x80 | (cp & 0x3F));
++	}
++	if ((int)(strlen(psz) + strlen(sz)) >= nBytes) return false;
++	strcat(psz, sz);
++	return true;
++}
++
++// ----------------------------------------------------------------------- //
++
++namespace
++{
++	const int	kPageSize	= 1024;
++	const float	kWideRatio	= 0.88f;	// size of a Chinese character relative to the line height
++	const float	kWideAscent	= 0.88f;	// baseline inside the em square of a Chinese character
++
++	// ------------------------------------------------------------------- //
++	// Font files
++
++	struct Face
++	{
++		std::string		sFile;
++		std::wstring	sFamily;
++		HANDLE			hResource;
++	};
++
++	struct Glyph
++	{
++		int		nPage;				// -1: nothing to draw
++		int		nSrcX, nSrcY;		// position in the page
++		int		nWidth, nHeight;
++		int		nOffX, nOffY;		// top-left corner relative to the pen and the top of the line
++		int		nAdvance;
++	};
++
++	// Both faces of a font at one line height
++	struct Size
++	{
++		HFONT	hLatin;
++		HFONT	hWide;
++		HFONT	hFallback;
++		HFONT	hSystem;
++		int		nLatinBase;			// baselines, from the top of the line
++		int		nWideBase;
++		std::unordered_map<uint32, Glyph> glyphs;
++	};
++
++	struct Page
++	{
++		HTEXTURE	hTex;
++		int			nX, nY, nRow;	// shelf packing
++		bool		bDirty;
++	};
++
++	HDC										s_hDC = NULL;
++	std::vector<std::unique_ptr<Face>>		s_Faces;
++	std::map<std::pair<std::pair<int, int>, int>, Size>	s_Sizes;	// ((latin, wide), height) -> glyphs
++	std::vector<Page>						s_Pages;
++	uint32									s_nGeneration = 1;
++	int										s_nDefaultWide = -1;
++
++	uint32 BE16(const uint8 *p) { return (p[0] << 8) | p[1]; }
++	uint32 BE32(const uint8 *p) { return (BE16(p) << 16) | BE16(p + 2); }
++
++	// GDI selects fonts by family name, read it from the 'name' table
++	std::wstring FamilyName(const std::vector<uint8> &font)
++	{
++		std::wstring sName;
++		if (font.size() < 12) return sName;
++		uint32 nTables = BE16(&font[4]);
++		for (uint32 i = 0; i < nTables && 12 + (i + 1) * 16 <= font.size(); i++)
++		{
++			const uint8 *pRec = &font[12 + i * 16];
++			if (memcmp(pRec, "name", 4)) continue;
++			uint32 nOff = BE32(pRec + 8), nLen = BE32(pRec + 12);
++			if (nLen < 6 || nOff > font.size() || nLen > font.size() - nOff) return sName;
++			const uint8 *pTab = &font[nOff];
++			uint32 nCount = BE16(pTab + 2), nStr = BE16(pTab + 4);
++			for (uint32 n = 0; n < nCount && 6 + (n + 1) * 12 <= nLen; n++)
++			{
++				const uint8 *r = pTab + 6 + n * 12;
++				uint32 nSize = BE16(r + 8), nPos = nStr + BE16(r + 10);
++				// Windows platform, English (US), font family
++				if (BE16(r) != 3 || BE16(r + 4) != 0x409 || BE16(r + 6) != 1 || nPos + nSize > nLen) continue;
++				for (uint32 c = 0; c + 1 < nSize; c += 2) sName += (wchar_t)BE16(pTab + nPos + c);
++				return sName;
++			}
++		}
++		return sName;
++	}
++
++	int LoadFace(const char *pszFile)
++	{
++		if (!pszFile || !*pszFile) return -1;
++		for (size_t i = 0; i < s_Faces.size(); i++)
++			if (!stricmp(s_Faces[i]->sFile.c_str(), pszFile)) return (int)i;
++
++		ILTStream *pStream = LTNULL;
++		if (g_pLTClient->OpenFile(pszFile, &pStream) != LT_OK || !pStream) return -1;
++		uint32 nLen = 0;
++		pStream->GetLen(&nLen);
++		std::vector<uint8> data(nLen);
++		if (nLen) pStream->Read(&data[0], nLen);
++		pStream->Release();
++
++		std::unique_ptr<Face> pFace(new Face);
++		pFace->sFile = pszFile;
++		pFace->sFamily = FamilyName(data);
++		DWORD nFonts = 0;
++		pFace->hResource = nLen ? AddFontMemResourceEx(&data[0], nLen, NULL, &nFonts) : NULL;
++		if (!pFace->hResource || pFace->sFamily.empty())
++		{
++			g_pLTClient->CPrint("%s is not a usable font", pszFile);
++			if (pFace->hResource) RemoveFontMemResourceEx(pFace->hResource);
++			return -1;
++		}
++		if (!s_hDC) s_hDC = CreateCompatibleDC(NULL);
++		s_Faces.push_back(std::move(pFace));
++		return (int)s_Faces.size() - 1;
++	}
++
++	// X.TTF -> X_SC.TTF
++	std::string CompanionFile(const char *pszFile)
++	{
++		std::string s(pszFile ? pszFile : "");
++		size_t nDot = s.rfind('.');
++		return nDot == std::string::npos ? s + "_SC" : s.substr(0, nDot) + "_SC" + s.substr(nDot);
++	}
++
++	// Positive heights include the internal leading, negative ones are the size of the em square
++	HFONT MakeFont(const wchar_t *pszFamily, int nHeight)
++	{
++		return CreateFontW(nHeight, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_TT_PRECIS,
++						   CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, pszFamily);
++	}
++
++	Size& GetSize(int nLatin, int nWide, int nHeight)
++	{
++		Size &size = s_Sizes[std::make_pair(std::make_pair(nLatin, nWide), nHeight)];
++		if (size.hWide || size.hLatin) return size;
++
++		int nEm = Max(4, (int)floorf(nHeight * kWideRatio + 0.5f));
++		float fCentre = nHeight * 0.5f;
++		size.hFallback = size.hSystem = NULL;
++		if (nLatin >= 0)
++		{
++			size.hLatin = MakeFont(s_Faces[nLatin]->sFamily.c_str(), nHeight);
++			SelectObject(s_hDC, size.hLatin);
++			TEXTMETRICW tm;
++			GetTextMetricsW(s_hDC, &tm);
++			size.nLatinBase = tm.tmAscent;
++
++			// Center Chinese characters on the capitals
++			GLYPHMETRICS gm;
++			MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 1 } };
++			if (GetGlyphOutlineW(s_hDC, L'H', GGO_METRICS, &gm, 0, NULL, &mat) != GDI_ERROR)
++				fCentre = tm.tmAscent - gm.gmptGlyphOrigin.y + gm.gmBlackBoxY * 0.5f;
++		}
++		if (nWide >= 0) size.hWide = MakeFont(s_Faces[nWide]->sFamily.c_str(), -nEm);
++
++		float fTop = fCentre - nEm * 0.5f;
++		if (fTop > nHeight - nEm) fTop = (float)(nHeight - nEm);
++		if (fTop < 0.0f) fTop = 0.0f;
++		size.nWideBase = (int)floorf(fTop + nEm * kWideAscent + 0.5f);
++		if (nLatin < 0) size.nLatinBase = size.nWideBase;
++		return size;
++	}
++
++	bool AddPage()
++	{
++		// 16 bit with 4 bits of alpha is the format the engine uses for fonts.  It does not
++		// depend on the texture settings of the game.
++		std::vector<uint16> empty(kPageSize * kPageSize, 0x0FFF);
++		Page page = { NULL, 1, 1, 0, false };
++		if (g_pTexInterface->CreateTextureFromData(page.hTex, TEXTURETYPE_ARGB4444,
++				TEXTUREFLAG_PREFER16BIT | TEXTUREFLAG_PREFER4444, (uint8*)&empty[0], kPageSize, kPageSize, 1) != LT_OK || !page.hTex)
++			return false;
++		s_Pages.push_back(page);
++		return true;
++	}
++
++	bool Place(Glyph &g, const std::vector<uint8> &bits, int nBitsPitch)
++	{
++		if (g.nWidth + 2 > kPageSize || g.nHeight + 2 > kPageSize) return false;
++
++		// Pages are filled one after the other, after a reset the old ones are used again
++		size_t nPage = 0;
++		for (;; nPage++)
++		{
++			if (nPage == s_Pages.size() && !AddPage()) return false;
++			Page &p = s_Pages[nPage];
++			if (p.nX + g.nWidth + 1 > kPageSize)
++			{
++				if (p.nY + p.nRow + 1 + g.nHeight + 1 > kPageSize) continue;
++				p.nX = 1;
++				p.nY += p.nRow + 1;
++				p.nRow = 0;
++			}
++			if (p.nY + g.nHeight + 1 <= kPageSize) break;
++		}
++		Page &page = s_Pages[nPage];
++
++		const uint8 *pData = NULL;
++		uint32 nPitch, nWidth, nHeight;
++		ETextureType eType;
++		if (g_pTexInterface->GetTextureData(page.hTex, pData, nPitch, nWidth, nHeight, eType) != LT_OK || !pData ||
++			eType != TEXTURETYPE_ARGB4444 || nWidth != (uint32)kPageSize || nHeight != (uint32)kPageSize) return false;
++		for (int y = 0; y < g.nHeight; y++)
++		{
++			uint16 *pRow = (uint16*)(pData + (page.nY + y) * nPitch) + page.nX;
++			for (int x = 0; x < g.nWidth; x++)
++				pRow[x] = (uint16)(((bits[y * nBitsPitch + x] * 15 + 32) / 64) << 12 | 0x0FFF);
++		}
++
++		g.nPage = (int)nPage;
++		g.nSrcX = page.nX;
++		g.nSrcY = page.nY;
++		page.nX += g.nWidth + 1;
++		if (g.nHeight > page.nRow) page.nRow = g.nHeight;
++		page.bDirty = true;
++		return true;
++	}
++
++	bool HasGlyph(HFONT hFont, wchar_t wc)
++	{
++		if (!hFont) return false;
++		WORD nIndex = 0xFFFF;
++		SelectObject(s_hDC, hFont);
++		return GetGlyphIndicesW(s_hDC, &wc, 1, &nIndex, GGI_MARK_NONEXISTING_GLYPHS) != GDI_ERROR && nIndex != 0xFFFF;
++	}
++
++	const Glyph& GetGlyph(Size &size, int nHeight, uint32 cp)
++	{
++		auto it = size.glyphs.find(cp);
++		if (it != size.glyphs.end()) return it->second;
++
++		Glyph &g = size.glyphs[cp];
++		memset(&g, 0, sizeof(g));
++		g.nPage = -1;
++		if (cp < 32 || cp > 0xFFFF) return g;
++		if (cp == ' ')
++		{
++			g.nAdvance = Max(1, (int)floorf(nHeight * 0.25f + 0.5f));
++			return g;
++		}
++
++		wchar_t wc = (wchar_t)cp;
++		int nBase = size.nWideBase;
++		if (cp < 0x250 && cp != 0xB7 && HasGlyph(size.hLatin, wc)) nBase = size.nLatinBase;
++		else if (!HasGlyph(size.hWide, wc))
++		{
++			// The companion of the first font covers all of GB 2312, names may need more than that
++			int nEm = Max(4, (int)floorf(nHeight * kWideRatio + 0.5f));
++			if (!size.hFallback && s_nDefaultWide >= 0) size.hFallback = MakeFont(s_Faces[s_nDefaultWide]->sFamily.c_str(), -nEm);
++			if (!HasGlyph(size.hFallback, wc))
++			{
++				if (!size.hSystem) size.hSystem = MakeFont(L"Microsoft YaHei", -nEm);
++				SelectObject(s_hDC, size.hSystem);
++			}
++		}
++
++		GLYPHMETRICS gm;
++		MAT2 mat = { { 0, 1 }, { 0, 0 }, { 0, 0 }, { 0, 1 } };
++		DWORD nBytes = GetGlyphOutlineW(s_hDC, wc, GGO_GRAY8_BITMAP, &gm, 0, NULL, &mat);
++		if (nBytes == GDI_ERROR) return g;
++		g.nAdvance = gm.gmCellIncX;
++		if (!nBytes) return g;
++
++		std::vector<uint8> bits(nBytes);
++		if (GetGlyphOutlineW(s_hDC, wc, GGO_GRAY8_BITMAP, &gm, nBytes, &bits[0], &mat) == GDI_ERROR) return g;
++
++		g.nWidth  = gm.gmBlackBoxX;
++		g.nHeight = gm.gmBlackBoxY;
++		g.nOffX   = gm.gmptGlyphOrigin.x;
++		g.nOffY   = nBase - gm.gmptGlyphOrigin.y;
++		Place(g, bits, (g.nWidth + 3) & ~3);
++		return g;
++	}
++
++	void FlushPages()
++	{
++		for (Page &page : s_Pages)
++		{
++			if (!page.bDirty) continue;
++			g_pTexInterface->FlushTextureData(page.hTex, TEXTURE_DATACHANGED);
++			page.bDirty = false;
++		}
++	}
++
++	// ------------------------------------------------------------------- //
++	// Line breaking
++
++	bool IsWide(uint32 c)
++	{
++		return (c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFF00 && c <= 0xFFEF)
++			|| c == 0x2014 || c == 0x2026 || (c >= 0x2018 && c <= 0x201D);
++	}
++
++	bool Contains(const wchar_t *pszSet, uint32 c) { return c && c <= 0xFFFF && wcschr(pszSet, (wchar_t)c) != NULL; }
++
++	// Lines break after spaces and around Chinese characters, except where typesetting rules
++	// forbid it.
++	bool CanBreak(uint32 a, uint32 b)
++	{
++		if (b == ' ') return false;
++		if (a == ' ') return true;
++		if (!IsWide(a) && !IsWide(b)) return a == '-' && b != '-' && !(b >= '0' && b <= '9');
++		if (a == b && (a == 0x2014 || a == 0x2026)) return false;
++		if (Contains(L"\u3001\u3002\uFF0C\uFF0E\uFF1A\uFF1B\uFF01\uFF1F\u2026\u2014\u00B7\uFF5E\u300B\u3009\u300D\u300F\u3011\u3015\uFF09\u2019\u201D\uFF05,.:;!?)]}%", b)) return false;
++		if (Contains(L"\u300A\u3008\u300C\u300E\u3010\u3014\uFF08\u2018\u201C([{$", a)) return false;
++		return true;
++	}
++
++	// ------------------------------------------------------------------- //
++
++	class Font : public CUIFont
++	{
++	public:
++		Font(int nLatin, int nWide, uint32 nPtSize) : m_nLatin(nLatin), m_nWide(nWide), m_nAttributes(0),
++			m_nWidth((int8)Min(127u, nPtSize / 4)), m_nHeight((int8)Min(127u, nPtSize)), m_nSpacingH(0), m_nSpacingV(0),
++			m_nSlant(0), m_nBold(0)
++		{
++			SetDefColor(0xFFFFFFFF);
++		}
++
++		const char*	GetClassName() { return "UnicodeFont"; }
++		bool		IsValid() { return true; }
++		bool		IsProportional() { return true; }
++		HTEXTURE	GetTexture() { return s_Pages.empty() ? NULL : s_Pages[0].hTex; }
++		uint32		GetAttributes() { return m_nAttributes; }
++		int8		GetDefCharScreenWidth() { return m_nWidth; }
++		int8		GetDefCharScreenHeight() { return m_nHeight; }
++		int8		GetCharTexWidth() { return 0; }
++		int8		GetCharTexHeight() { return m_nHeight; }
++		int8		GetDefSpacingH() { return m_nSpacingH; }
++		int8		GetDefSpacingV() { return m_nSpacingV; }
++		int8		GetDefSlant() { return m_nSlant; }
++		int8		GetDefBold() { return m_nBold; }
++		uint16*		GetFontTable() { return NULL; }
++		uint8*		GetFontMap() { return NULL; }
++		uint32*		GetDefColors() { return m_nColors; }
++		CUI_RESULTTYPE	SetTexture(HTEXTURE, uint8, uint8) { return CUIR_ERROR; }
++		CUI_RESULTTYPE	SetTexture(HTEXTURE, uint16*, uint8) { return CUIR_ERROR; }
++		void		SetMap(uint8*) {}
++		void		SetAttributes(uint32 n) { m_nAttributes |= n; }
++		void		UnsetAttributes(uint32 n) { m_nAttributes &= ~n; }
++		void		SetDefCharWidth(int8 n) { m_nWidth = n; }
++		void		SetDefCharHeight(int8 n) { m_nHeight = n; }
++		void		SetDefSpacingH(int8 n) { m_nSpacingH = n; }
++		void		SetDefSpacingV(int8 n) { m_nSpacingV = n; }
++		void		SetDefSlant(int8 n) { m_nSlant = n; }
++		void		SetDefBold(int8 n) { m_nBold = n; }
++		void		SetDefColor(uint32 argb) { SetDefColors(argb, argb, argb, argb); }
++		void		SetDefColors(uint32 a, uint32 b, uint32 c, uint32 d) { m_nColors[0] = a; m_nColors[1] = b; m_nColors[2] = c; m_nColors[3] = d; }
++		void		DrawString(float x, float y, char *pszText)
++		{
++			CUIPolyString str(this, pszText, x, y);
++			str.Render();
++		}
++		void		Apply(CUIPolyString *pStr, int16, int16) { if (pStr) pStr->SetFont(this); }
++
++		int		m_nLatin, m_nWide;
++
++	private:
++		uint32	m_nAttributes;
++		int8	m_nWidth, m_nHeight, m_nSpacingH, m_nSpacingV, m_nSlant, m_nBold;
++		uint32	m_nColors[4];
++	};
++
++	void SetColor(LT_VERTGT &v, uint32 argb)
++	{
++		v.rgba.a = (uint8)(argb >> 24);
++		v.rgba.r = (uint8)(argb >> 16);
++		v.rgba.g = (uint8)(argb >> 8);
++		v.rgba.b = (uint8)argb;
++	}
++
++	uint32 Mix(uint32 a, uint32 b, float t)
++	{
++		if (a == b) return a;
++		t = Min(1.0f, Max(0.0f, t));
++		uint32 nResult = 0;
++		for (int nShift = 0; nShift < 32; nShift += 8)
++		{
++			float fa = (float)((a >> nShift) & 0xFF), fb = (float)((b >> nShift) & 0xFF);
++			nResult |= (uint32)(fa + (fb - fa) * t + 0.5f) << nShift;
++		}
++		return nResult;
++	}
++}
++
++// ----------------------------------------------------------------------- //
++// The text object behind CUIPolyString and CUIFormattedPolyString.  Characters
++// are Unicode code points: GetLength, GetPolys and the ranges of Render count
++// those, not bytes.
++
++class CUIPolyString_Impl
++{
++public:
++	CUIPolyString_Impl(CUIFont *pFont, const char *psz, float x, float y, CUI_ALIGNMENTTYPE eAlign, bool bFormatted) :
++		m_pFont(pFont), m_eAlign(eAlign), m_bFormatted(bFormatted), m_nWrap(0), m_x(x), m_y(y), m_nGeneration(0)
++	{
++		m_nCharWidth  = pFont ? (uint8)pFont->GetDefCharScreenWidth() : 0;
++		m_nCharHeight = pFont ? (uint8)pFont->GetDefCharScreenHeight() : 0;
++		for (int i = 0; i < 4; i++) m_nColors[i] = pFont ? pFont->GetDefColors()[i] : 0xFFFFFFFF;
++		memset(&m_Rect, 0, sizeof(m_Rect));
++		SetText(psz ? psz : "");
++	}
++
++	CUI_RESULTTYPE SetText(const char *psz)
++	{
++		if (!psz) return CUIR_ERROR;
++		if (m_nGeneration == s_nGeneration && m_sText == psz) return CUIR_OK;
++		m_sText = psz;
++		m_Chars.clear();
++		for (const char *p = m_sText.c_str(); m_Chars.size() < 0xFFFF; )
++		{
++			uint32 cp = Utf8::Next(p);
++			if (!cp) break;
++			m_Chars.push_back(cp);
++		}
++		Layout();
++		return CUIR_OK;
++	}
++
++	void SetHeight(uint8 n)
++	{
++		if (n == m_nCharHeight && m_nGeneration == s_nGeneration) return;
++		m_nCharHeight = n;
++		Layout();
++	}
++
++	void SetFont(CUIFont *pFont)
++	{
++		if (pFont == m_pFont && m_nGeneration == s_nGeneration) return;
++		m_pFont = pFont;
++		Layout();
++	}
++
++	void SetAlign(CUI_ALIGNMENTTYPE e)
++	{
++		if (e == m_eAlign) return;
++		m_eAlign = e;
++		Layout();
++	}
++
++	void SetWrap(uint16 n)
++	{
++		if (n == m_nWrap) return;
++		m_nWrap = n;
++		Layout();
++	}
++
++	void SetPosition(float x, float y)
++	{
++		if (x == m_x && y == m_y) return;
++		float dx = x - m_x, dy = y - m_y;
++		m_x = x;
++		m_y = y;
++		for (LT_POLYGT4 &poly : m_Polys)
++			for (int v = 0; v < 4; v++) { poly.verts[v].x += dx; poly.verts[v].y += dy; }
++		m_Rect.x += dx;
++		m_Rect.y += dy;
++	}
++
++	void SetColors(uint32 a, uint32 b, uint32 c, uint32 d)
++	{
++		m_nColors[0] = a; m_nColors[1] = b; m_nColors[2] = c; m_nColors[3] = d;
++		for (LT_POLYGT4 &poly : m_Polys)
++			for (int v = 0; v < 4; v++) SetColor(poly.verts[v], m_nColors[v]);
++	}
++
++	void Render(const CUIRECT *pClip, int32 nStart, int32 nEnd)
++	{
++		if (m_nGeneration != s_nGeneration) Layout();
++		int nCount = (int)m_Chars.size();
++		if (nEnd < 0 || nEnd > nCount) nEnd = nCount;
++		if (nStart < 0) nStart = 0;
++		if (nStart >= nEnd) return;
++
++		FlushPages();
++		bool bState = false;
++		for (size_t nPage = 0; nPage < s_Pages.size(); nPage++)
++		{
++			s_Quads.clear();
++			for (int i = nStart; i < nEnd; i++)
++				if (m_Glyphs[i] && m_Glyphs[i]->nPage == (int)nPage) AddQuad(i, pClip);
++			if (s_Quads.empty()) continue;
++			if (!bState)
++			{
++				bState = true;
++				g_pDrawPrim->SetTransformType(DRAWPRIM_TRANSFORM_SCREEN);
++				g_pDrawPrim->SetZBufferMode(DRAWPRIM_NOZ);
++				g_pDrawPrim->SetClipMode(DRAWPRIM_NOCLIP);
++				g_pDrawPrim->SetFillMode(DRAWPRIM_FILL);
++				g_pDrawPrim->SetColorOp(DRAWPRIM_MODULATE);
++				g_pDrawPrim->SetAlphaTestMode(DRAWPRIM_NOALPHATEST);
++				g_pDrawPrim->SetAlphaBlendMode(DRAWPRIM_BLEND_MOD_SRCALPHA);
++			}
++			g_pDrawPrim->SetTexture(s_Pages[nPage].hTex);
++			g_pDrawPrim->DrawPrim(&s_Quads[0], (uint32)s_Quads.size());
++		}
++	}
++
++	CUIFont*				m_pFont;
++	CUI_ALIGNMENTTYPE		m_eAlign;
++	bool					m_bFormatted;
++	uint16					m_nWrap;
++	uint8					m_nCharWidth, m_nCharHeight;
++	float					m_x, m_y;
++	uint32					m_nColors[4];
++	CUIRECT					m_Rect;
++	std::string				m_sText;
++	std::vector<uint32>		m_Chars;
++	std::vector<LT_POLYGT4>	m_Polys;		// the cell of every character, not what is drawn
++
++private:
++	void AddQuad(int i, const CUIRECT *pClip)
++	{
++		const Glyph &g = *m_Glyphs[i];
++		const LT_POLYGT4 &cell = m_Polys[i];
++
++		// Glyphs are drawn pixel by pixel
++		float x0 = floorf(cell.verts[0].x + 0.5f) + g.nOffX, y0 = floorf(cell.verts[0].y + 0.5f) + g.nOffY;
++		float x1 = x0 + g.nWidth, y1 = y0 + g.nHeight;
++		float u0 = (float)g.nSrcX, v0 = (float)g.nSrcY, u1 = u0 + g.nWidth, v1 = v0 + g.nHeight;
++		if (pClip)
++		{
++			float fRight = pClip->x + pClip->width, fBottom = pClip->y + pClip->height;
++			if (x1 <= pClip->x || y1 <= pClip->y || x0 >= fRight || y0 >= fBottom) return;
++			if (x0 < pClip->x) { u0 += pClip->x - x0; x0 = pClip->x; }
++			if (y0 < pClip->y) { v0 += pClip->y - y0; y0 = pClip->y; }
++			if (x1 > fRight)   { u1 -= x1 - fRight;   x1 = fRight; }
++			if (y1 > fBottom)  { v1 -= y1 - fBottom;  y1 = fBottom; }
++		}
++
++		LT_POLYGT4 q;
++		memset(&q, 0, sizeof(q));
++		const float fx[4] = { x0, x1, x1, x0 }, fy[4] = { y0, y0, y1, y1 };
++		const float fu[4] = { u0, u1, u1, u0 }, fv[4] = { v0, v0, v1, v1 };
++		float fTop = cell.verts[0].y, fHeight = Max(1.0f, (float)m_nCharHeight);
++		for (int v = 0; v < 4; v++)
++		{
++			q.verts[v].x = fx[v];
++			q.verts[v].y = fy[v];
++			q.verts[v].z = SCREEN_NEAR_Z;
++			q.verts[v].u = fu[v] / kPageSize;
++			q.verts[v].v = fv[v] / kPageSize;
++			bool bRight = v == 1 || v == 2;
++			SetColor(q.verts[v], Mix(m_nColors[bRight ? 1 : 0], m_nColors[bRight ? 2 : 3], (fy[v] - fTop) / fHeight));
++		}
++		s_Quads.push_back(q);
++	}
++
++	void EndLine(int nFirst, int nEnd, float y)
++	{
++		// Spaces at the start of a line are ignored, those at the end hang
++		int nVisible = nFirst, nStop = nEnd;
++		if (m_bFormatted)
++		{
++			while (nVisible < nEnd && m_Chars[nVisible] == ' ') nVisible++;
++			while (nStop > nVisible && (m_Chars[nStop - 1] == ' ' || m_Chars[nStop - 1] == '\n')) nStop--;
++		}
++
++		float fWidth = 0.0f, fSpace = (float)m_pFont->GetDefSpacingH();
++		for (int i = nVisible; i < nStop; i++) fWidth += m_Advance[i] + fSpace;
++
++		float x = m_x;
++		if (m_eAlign == CUI_HALIGN_RIGHT)  x -= fWidth;
++		if (m_eAlign == CUI_HALIGN_CENTER) x -= floorf(fWidth * 0.5f);
++		for (int i = nFirst; i < nEnd; i++)
++		{
++			float w = i >= nVisible && i < nStop ? (float)m_Advance[i] : 0.0f;
++			LT_POLYGT4 &poly = m_Polys[i];
++			poly.verts[0].x = poly.verts[3].x = x;
++			poly.verts[1].x = poly.verts[2].x = x + w;
++			poly.verts[0].y = poly.verts[1].y = y;
++			poly.verts[2].y = poly.verts[3].y = y + m_nCharHeight;
++			if (i >= nVisible && i < nStop) x += w + fSpace;
++		}
++	}
++
++	void Layout()
++	{
++		int nCount = (int)m_Chars.size();
++		m_nGeneration = s_nGeneration;
++		m_Glyphs.assign(nCount, NULL);
++		m_Advance.assign(nCount, 0);
++		LT_POLYGT4 blank;
++		memset(&blank, 0, sizeof(blank));
++		for (int v = 0; v < 4; v++)
++		{
++			SetColor(blank.verts[v], m_nColors[v]);
++			blank.verts[v].z = SCREEN_NEAR_Z;
++		}
++		m_Polys.assign(nCount, blank);
++		m_Rect.x = m_x;
++		m_Rect.y = m_y;
++		m_Rect.width = m_Rect.height = 0.0f;
++		if (!m_pFont || !m_nCharHeight || !nCount) return;
++
++		Font *pFont = (Font*)m_pFont;
++		Size &size = GetSize(pFont->m_nLatin, pFont->m_nWide, m_nCharHeight);
++		for (int i = 0; i < nCount; i++)
++		{
++			const Glyph &g = GetGlyph(size, m_nCharHeight, m_Chars[i]);
++			m_Glyphs[i] = &g;
++			m_Advance[i] = g.nAdvance;
++		}
++
++		float y = m_y;
++		if (!m_bFormatted) EndLine(0, nCount, y);
++		else
++		{
++			int nFirst = 0, nBreak = -1, x = 0, nSpace = pFont->GetDefSpacingH();
++			bool bStart = true;
++			for (int i = 0; i < nCount; i++)
++			{
++				uint32 c = m_Chars[i];
++				if (c == '\n')
++				{
++					EndLine(nFirst, i + 1, y);
++					y += m_nCharHeight;
++					nFirst = i + 1; nBreak = -1; x = 0; bStart = true;
++					continue;
++				}
++				if (i > nFirst && CanBreak(m_Chars[i - 1], c)) nBreak = i;
++				if (bStart && c == ' ') continue;
++
++				x += m_Advance[i] + nSpace;
++				if (m_nWrap && x > m_nWrap && c != ' ' && !bStart)
++				{
++					int nNext = nBreak > nFirst ? nBreak : i;
++					EndLine(nFirst, nNext, y);
++					y += m_nCharHeight;
++					nFirst = nNext; nBreak = -1; x = 0; bStart = true;
++					i = nNext - 1;		// measure the rest again on the new line
++					continue;
++				}
++				bStart = false;
++			}
++			if (nFirst < nCount) EndLine(nFirst, nCount, y);
++		}
++
++		float x0 = m_Polys[0].verts[0].x, x1 = x0, y1 = m_y;
++		for (const LT_POLYGT4 &poly : m_Polys)
++		{
++			x0 = Min(x0, poly.verts[0].x);
++			x1 = Max(x1, poly.verts[1].x);
++			y1 = Max(y1, poly.verts[2].y);
++		}
++		m_Rect.x = x0;
++		m_Rect.width = x1 - x0;
++		m_Rect.height = y1 - m_y;
++	}
++
++	uint32						m_nGeneration;
++	std::vector<const Glyph*>	m_Glyphs;	// unordered_map never moves its elements
++	std::vector<int>			m_Advance;
++
++	static std::vector<LT_POLYGT4>	s_Quads;
++};
++
++std::vector<LT_POLYGT4> CUIPolyString_Impl::s_Quads;
++
++// ----------------------------------------------------------------------- //
++// The SDK declares these classes, their code is in the engine
++
++CUIPolyString::CUIPolyString() : m_pImpl(NULL) {}
++CUIPolyString::CUIPolyString(CUIFont *pFont, const char *psz, float x, float y) :
++	m_pImpl(new CUIPolyString_Impl(pFont, psz, x, y, CUI_HALIGN_LEFT, false)) {}
++CUIPolyString::~CUIPolyString() { delete m_pImpl; }
++
++const char*		CUIPolyString::GetClassName() { return "CUIPolyString"; }
++CUI_RESULTTYPE	CUIPolyString::SetText(const char *psz) { return m_pImpl->SetText(psz); }
++CUI_RESULTTYPE	CUIPolyString::SetColor(uint32 argb) { m_pImpl->SetColors(argb, argb, argb, argb); return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::SetColors(uint32 a, uint32 b, uint32 c, uint32 d) { m_pImpl->SetColors(a, b, c, d); return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::SetCharScreenSize(uint8 nHeight, uint8 nWidth) { m_pImpl->m_nCharWidth = nWidth; m_pImpl->SetHeight(nHeight); return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::SetCharScreenWidth(uint8 nWidth) { m_pImpl->m_nCharWidth = nWidth; return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::SetCharScreenHeight(uint8 nHeight) { m_pImpl->SetHeight(nHeight); return CUIR_OK; }
++uint8			CUIPolyString::GetCharScreenWidth() { return m_pImpl->m_nCharWidth; }
++uint8			CUIPolyString::GetCharScreenHeight() { return m_pImpl->m_nCharHeight; }
++CUI_RESULTTYPE	CUIPolyString::SetPosition(float x, float y) { m_pImpl->SetPosition(x, y); return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::SetFont(CUIFont *pFont) { if (!pFont) return CUIR_NO_FONT; m_pImpl->SetFont(pFont); return CUIR_OK; }
++const char*		CUIPolyString::GetText() { return m_pImpl->m_sText.c_str(); }
++LT_POLYGT4*		CUIPolyString::GetPolys() { return m_pImpl->m_Polys.empty() ? NULL : &m_pImpl->m_Polys[0]; }
++CUIFont*		CUIPolyString::GetFont() { return m_pImpl->m_pFont; }
++CUI_RESULTTYPE	CUIPolyString::GetDims(float *pw, float *ph) { *pw = m_pImpl->m_Rect.width; *ph = m_pImpl->m_Rect.height; return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::GetPosition(float *px, float *py) { *px = m_pImpl->m_x; *py = m_pImpl->m_y; return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::GetRect(CUIRECT *pRect) { *pRect = m_pImpl->m_Rect; return CUIR_OK; }
++float			CUIPolyString::GetHeight() { return m_pImpl->m_Rect.height; }
++float			CUIPolyString::GetWidth() { return m_pImpl->m_Rect.width; }
++float			CUIPolyString::GetX() { return m_pImpl->m_x; }
++float			CUIPolyString::GetY() { return m_pImpl->m_y; }
++uint16			CUIPolyString::GetLength() { return (uint16)m_pImpl->m_Chars.size(); }
++CUI_RESULTTYPE	CUIPolyString::ApplyFont(CUIFont *pFont, int16, int16, bool) { return SetFont(pFont); }
++CUI_RESULTTYPE	CUIPolyString::Render(int32 nStart, int32 nEnd) { m_pImpl->Render(NULL, nStart, nEnd); return CUIR_OK; }
++CUI_RESULTTYPE	CUIPolyString::RenderClipped(CUIRECT *pClip, int32 nStart, int32 nEnd) { m_pImpl->Render(pClip, nStart, nEnd); return CUIR_OK; }
++bool			CUIPolyString::IsValid() { return m_pImpl != NULL && m_pImpl->m_pFont != NULL; }
++
++CUIFormattedPolyString::CUIFormattedPolyString(CUIFont *pFont, const char *psz, float x, float y, CUI_ALIGNMENTTYPE eAlign)
++{
++	m_pImpl = new CUIPolyString_Impl(pFont, psz, x, y, eAlign, true);
++}
++CUIFormattedPolyString::~CUIFormattedPolyString() {}
++
++const char*		CUIFormattedPolyString::GetClassName() { return "CUIFormattedPolyString"; }
++CUI_RESULTTYPE	CUIFormattedPolyString::SetAlignmentH(CUI_ALIGNMENTTYPE eAlign) { m_pImpl->SetAlign(eAlign); return CUIR_OK; }
++CUI_RESULTTYPE	CUIFormattedPolyString::SetWrapWidth(uint16 nWrap) { m_pImpl->SetWrap(nWrap); return CUIR_OK; }
++
++// ----------------------------------------------------------------------- //
++
++namespace
++{
++	class FontManager : public ILTFontManager
++	{
++	public:
++		declare_interface(FontManager);
++
++		FontManager() : m_nFonts(0) {}
++		void Init() {}
++		void Term() {}
++		bool IsInitted() { return true; }
++
++		// Fonts made of textures are not used by the game
++		CUIFont* CreateFont(HTEXTURE, uint8, uint8, uint8*) { return NULL; }
++		CUIFont* CreateFont(HTEXTURE, uint16*, uint8, uint8*) { return NULL; }
++		CUIFont* CreateFont(HTEXTURE, uint8*) { return NULL; }
++		HTEXTURE CharToTexture(uint8*, uint32, uint32, uint32) { return NULL; }
++		HTEXTURE StringToTexture(uint8*, uint32, char*, uint32) { return NULL; }
++		HTEXTURE StringToTexture(uint8*, uint32, uint32*, uint32) { return NULL; }
++
++		CUIFont* CreateFont(const char *pszFile, const char*, uint32 nPtSize, uint8, uint8)
++		{
++			int nLatin = LoadFace(pszFile);
++			int nWide = LoadFace(CompanionFile(pszFile).c_str());
++			if (nWide >= 0 && s_nDefaultWide < 0) s_nDefaultWide = nWide;
++			if (nWide < 0) nWide = s_nDefaultWide;
++			if (nLatin < 0 && nWide < 0) return NULL;
++			if (s_Pages.empty() && !AddPage()) return NULL;
++			m_nFonts++;
++			return new Font(nLatin, nWide, nPtSize);
++		}
++		CUIFont* CreateFont(const char *pszFile, const char *pszFace, uint32 nPtSize, char*)
++		{
++			return CreateFont(pszFile, pszFace, nPtSize, (uint8)33, (uint8)126);
++		}
++		void DestroyFont(CUIFont *pFont)
++		{
++			if (!pFont) return;
++			m_nFonts--;
++			delete pFont;
++		}
++		uint32 GetNumFontsInUse() { return m_nFonts; }
++
++		CUIPolyString* CreatePolyString(CUIFont *pFont, char *psz, float x, float y)
++		{
++			return pFont ? new CUIPolyString(pFont, psz, x, y) : NULL;
++		}
++		CUIFormattedPolyString* CreateFormattedPolyString(CUIFont *pFont, char *psz, float x, float y, CUI_ALIGNMENTTYPE eAlign)
++		{
++			return pFont ? new CUIFormattedPolyString(pFont, psz, x, y, eAlign) : NULL;
++		}
++		void DestroyPolyString(CUIPolyString *pStr) { delete pStr; }
++
++	private:
++		uint32 m_nFonts;
++	};
++}
++
++ILTFontManager* UnicodeFont::GetManager()
++{
++	static FontManager s_Manager;
++	return &s_Manager;
++}
++
++void UnicodeFont::Reset()
++{
++	for (auto &it : s_Sizes)
++	{
++		Size &size = it.second;
++		if (size.hLatin)    DeleteObject(size.hLatin);
++		if (size.hWide)     DeleteObject(size.hWide);
++		if (size.hFallback) DeleteObject(size.hFallback);
++		if (size.hSystem)   DeleteObject(size.hSystem);
++	}
++	s_Sizes.clear();
++	for (Page &page : s_Pages)
++	{
++		// The texture stays, the engine would keep it until the end of the level anyway
++		page.nX = page.nY = 1;
++		page.nRow = 0;
++		const uint8 *pData = NULL;
++		uint32 nPitch, nWidth, nHeight;
++		ETextureType eType;
++		if (g_pTexInterface->GetTextureData(page.hTex, pData, nPitch, nWidth, nHeight, eType) == LT_OK && pData && eType == TEXTURETYPE_ARGB4444)
++			for (uint32 i = 0; i < nPitch / 2 * nHeight; i++) ((uint16*)pData)[i] = 0x0FFF;
++	}
++	s_nGeneration++;
++}
+diff --git a/Game/ClientShellDLL/ClientShellShared/UnicodeFont.h b/Game/ClientShellDLL/ClientShellShared/UnicodeFont.h
+new file mode 100644
+index 0000000..0a0f786
+--- /dev/null
++++ b/Game/ClientShellDLL/ClientShellShared/UnicodeFont.h
+@@ -0,0 +1,48 @@
++// ----------------------------------------------------------------------- //
++//
++// MODULE  : UnicodeFont.h
++//
++// PURPOSE : Text system for UTF-8 strings.  Replaces the font manager and the
++//           polystrings of the engine, which only know single byte characters.
++//
++// ----------------------------------------------------------------------- //
++
++#ifndef __UNICODE_FONT_H__
++#define __UNICODE_FONT_H__
++
++class ILTFontManager;
++
++namespace UnicodeFont
++{
++	// The font manager used by the client shell
++	ILTFontManager* GetManager();
++
++	// Forgets all glyphs.  Call after the screen resolution changed.
++	void Reset();
++}
++
++namespace Utf8
++{
++	// Reads the character at p and moves p behind it.  Broken sequences give '?'.
++	unsigned int Next(const char *&p);
++
++	// Number of characters
++	int Length(const char *psz);
++
++	// The character with the given index, 0 behind the end
++	unsigned int At(const char *psz, int nChar);
++
++	// Byte offset of the character with the given index
++	int Offset(const char *psz, int nChar);
++
++	// Cuts a string so that it fits into nBytes (including the terminator) without splitting a character
++	void Truncate(char *psz, int nBytes);
++
++	// Copies as many whole characters as fit
++	void Copy(char *pszDest, const char *pszSrc, int nDestBytes);
++
++	// Appends a character, false if there is no room
++	bool Append(char *psz, int nBytes, unsigned int cp);
++}
++
++#endif
+diff --git a/Game/ClientShellDLL/TO2/GlobalsInit.cpp b/Game/ClientShellDLL/TO2/GlobalsInit.cpp
+index e4f3b6c..865ed9e 100644
+--- a/Game/ClientShellDLL/TO2/GlobalsInit.cpp
++++ b/Game/ClientShellDLL/TO2/GlobalsInit.cpp
+@@ -1,5 +1,6 @@
+ #include "stdafx.h"
+ #include "TO2GameClientShell.h"
++#include "UnicodeFont.h"
+ 
+ // These macros create a bunch of static variables whose constructors do initialization
+ // for hooking into the engine.  They need to get created before all other static variables
+@@ -11,8 +12,8 @@ define_holder(ILTModelClient, g_pILTModelClient);
+ ILTDrawPrim*		g_pDrawPrim;
+ define_holder(ILTDrawPrim,g_pDrawPrim);
+ 
+-ILTFontManager*		g_pFontManager;
+-define_holder(ILTFontManager,g_pFontManager);
++// The font manager of the engine only knows single byte characters
++ILTFontManager*		g_pFontManager = UnicodeFont::GetManager();
+ 
+ ILTTexInterface*	g_pTexInterface;		
+ define_holder(ILTTexInterface,g_pTexInterface);
+diff --git a/Game/ClientShellDLL/TO2/ScreenConfigure.cpp b/Game/ClientShellDLL/TO2/ScreenConfigure.cpp
+index ec3a3f3..2f9a203 100644
+--- a/Game/ClientShellDLL/TO2/ScreenConfigure.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenConfigure.cpp
+@@ -1,4 +1,4 @@
+-// ----------------------------------------------------------------------- //
++﻿// ----------------------------------------------------------------------- //
+ //
+ // MODULE  : ScreenConfigure.cpp
+ //
+@@ -44,8 +44,46 @@ namespace
+ 
+     LTBOOL   bEatMouseButtonUp = LTFALSE;
+ 
+-	char szWheelUp[32] = "";
+-	char szWheelDown[32] = "";
++	// Names of keys and buttons for the player.  Bindings are stored by number, not by these names.
++	struct ObjectLabel
++	{
++		uint32		nObjectId;
++		const char*	pszLabel;
++	};
++
++	const ObjectLabel kKeyLabels[] =
++	{
++		{ DIK_ESCAPE, "Esc" },				{ DIK_BACK, u8"退格" },				{ DIK_TAB, "Tab" },
++		{ DIK_RETURN, u8"回车" },			{ DIK_LCONTROL, u8"左 Ctrl" },		{ DIK_RCONTROL, u8"右 Ctrl" },
++		{ DIK_LSHIFT, u8"左 Shift" },		{ DIK_RSHIFT, u8"右 Shift" },		{ DIK_LMENU, u8"左 Alt" },
++		{ DIK_RMENU, u8"右 Alt" },			{ DIK_SPACE, u8"空格" },			{ DIK_CAPITAL, "Caps Lock" },
++		{ DIK_UP, u8"上方向键" },			{ DIK_DOWN, u8"下方向键" },			{ DIK_LEFT, u8"左方向键" },
++		{ DIK_RIGHT, u8"右方向键" },		{ DIK_LWIN, u8"左 Win" },			{ DIK_RWIN, u8"右 Win" },
++		{ DIK_APPS, u8"菜单键" },			{ DIK_NUMPAD0, u8"小键盘 0" },		{ DIK_NUMPAD1, u8"小键盘 1" },
++		{ DIK_NUMPAD2, u8"小键盘 2" },		{ DIK_NUMPAD3, u8"小键盘 3" },		{ DIK_NUMPAD4, u8"小键盘 4" },
++		{ DIK_NUMPAD5, u8"小键盘 5" },		{ DIK_NUMPAD6, u8"小键盘 6" },		{ DIK_NUMPAD7, u8"小键盘 7" },
++		{ DIK_NUMPAD8, u8"小键盘 8" },		{ DIK_NUMPAD9, u8"小键盘 9" },		{ DIK_DECIMAL, u8"小键盘 ." },
++		{ DIK_ADD, u8"小键盘 +" },			{ DIK_SUBTRACT, u8"小键盘 -" },		{ DIK_MULTIPLY, u8"小键盘 *" },
++		{ DIK_DIVIDE, u8"小键盘 /" },		{ DIK_NUMPADENTER, u8"小键盘回车" },
++	};
++
++	// See g_ControllerBindings in GameInputMgr.cpp
++	const ObjectLabel kGamepadLabels[] =
++	{
++		{ 5, u8"返回键" },		{ 6, u8"主页键" },		{ 7, u8"开始键" },		{ 8, u8"按下左摇杆" },	{ 9, u8"按下右摇杆" },
++		{ 10, u8"左肩键" },		{ 11, u8"右肩键" },		{ 12, u8"十字键上" },	{ 13, u8"十字键下" },	{ 14, u8"十字键左" },
++		{ 15, u8"十字键右" },	{ 16, u8"左摇杆横向" },	{ 17, u8"左摇杆纵向" },	{ 18, u8"右摇杆横向" },	{ 19, u8"右摇杆纵向" },
++		{ 20, u8"左扳机" },		{ 21, u8"右扳机" },
++	};
++
++	template <int N> void Translate(const ObjectLabel (&labels)[N], uint32 nObjectId, char *pszName, int nSize)
++	{
++		for (int i = 0; i < N; i++)
++			if (labels[i].nObjectId == nObjectId) LTStrCpy(pszName, labels[i].pszLabel, nSize);
++	}
++
++	char szWheelUp[128] = "";
++	char szWheelDown[128] = "";
+ 
+ 
+ }
+@@ -97,8 +135,8 @@ LTBOOL   CScreenConfigure::Init(int nScreenID)
+ 	LoadString(IDS_DEVICE_MOUSE,strDeviceNiceName[1],sizeof(strDeviceNiceName[1]));
+ 	LoadString(IDS_DEVICE_JOYSTICK,strDeviceNiceName[2],sizeof(strDeviceNiceName[2]));
+ 
+-	sprintf (szWheelUp,"%s %s",strDeviceNiceName[1], LoadTempString(IDS_WHEEL_UP) );
+-	sprintf (szWheelDown,"%s %s",strDeviceNiceName[1], LoadTempString(IDS_WHEEL_DOWN) );
++	sprintf (szWheelUp,"%s%s",strDeviceNiceName[1], LoadTempString(IDS_WHEEL_UP) );
++	sprintf (szWheelDown,"%s%s",strDeviceNiceName[1], LoadTempString(IDS_WHEEL_DOWN) );
+ 
+ 	if (g_pGameClientShell->HasGamepad())
+ 	{
+@@ -253,7 +291,7 @@ void CScreenConfigure::InitControlList()
+ 			pCtrl->SetFont(LTNULL,m_nListFontSize);
+ 
+ 			// The "action" column
+-			char szTmp[64];
++			char szTmp[256];
+ 			FormatString(pData->nStringID,szTmp,sizeof(szTmp));
+ 			pCtrl->AddColumn(szTmp, m_nActionWidth);
+ 
+@@ -318,24 +356,10 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
+ 	{
+ 		if (strlen(pData->strTriggerName[0]) != 0 )
+ 		{
+-			char szTemp[256] = "";
+-
+-			// Get the name twice and take the shorter version.  WinXP has a problem
+-			// with occasionally reporting garbage.  Taking the shorter one assumes that
+-			// the garbage version is full of bad characters.
+-			g_pLTClient->GetDeviceObjectName( m_pProfile->GetDeviceName( 0 ), pData->nDeviceObjectId[0], 
+-				szTemp, ARRAY_LEN( szTemp ));
+ 			g_pLTClient->GetDeviceObjectName( m_pProfile->GetDeviceName( 0 ), pData->nDeviceObjectId[0], 
+ 				szDeviceObjectName, ARRAY_LEN( szDeviceObjectName ));
+-
+-			if( strlen( szTemp ) < strlen( szDeviceObjectName ))
+-			{
+-				SAFE_STRCPY(strControls, szTemp );
+-			}
+-			else
+-			{
+-				SAFE_STRCPY(strControls, szDeviceObjectName );
+-			}
++			Translate(kKeyLabels, pData->nDeviceObjectId[0], szDeviceObjectName, sizeof(szDeviceObjectName));
++			SAFE_STRCPY(strControls, szDeviceObjectName );
+ 
+ 			++numControls;
+ 		}
+@@ -343,7 +367,7 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
+ 		if (strlen(pData->strTriggerName[1]) != 0 )
+ 		{
+ 			if (numControls)
+-				strcat(strControls,", ");
++				strcat(strControls,u8"、");
+ 
+ 			if (stricmp("#U",pData->strRealName[1]) == 0)
+ 				strcat(strControls,szWheelUp);
+@@ -370,16 +394,17 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
+ 		if (strlen(pData->strTriggerName[2]) != 0 )
+ 		{
+ 			if (numControls) {
+-				strcat(strControls, ", ");
++				strcat(strControls, u8"、");
+ 			}
+ 			// This is what I call, a superhack!
+-			strcat(strControls, "Gamepad");//m_pProfile->GetDeviceName(2));
++			strcat(strControls, u8"手柄");//m_pProfile->GetDeviceName(2));
+ 			strcat(strControls," ");
+ 
+ 			
+ 
+ 			g_pLTClient->GetDeviceObjectName( m_pProfile->GetDeviceName( 2 ), pData->nDeviceObjectId[2], 
+ 				szDeviceObjectName, ARRAY_LEN( szDeviceObjectName ));
++			Translate(kGamepadLabels, pData->nDeviceObjectId[2], szDeviceObjectName, sizeof(szDeviceObjectName));
+ 
+ 			strcat( strControls, szDeviceObjectName );
+ 
+@@ -398,7 +423,7 @@ void CScreenConfigure::SetControlText(CLTGUICtrl *pCtrl)
+ 	// If the key is unassigned, then just set the text to the unassigned message
+ 	if (strlen(strControls) == 0 )
+ 	{
+-		char szTmp[64];
++		char szTmp[256];
+ 		FormatString(IDS_CONTROL_UNASSIGNED,szTmp,sizeof(szTmp));
+ 		pCol->SetString(SCREEN_COLUMN_KEY, szTmp);
+ 	}
+diff --git a/Game/ClientShellDLL/TO2/ScreenDisplay.cpp b/Game/ClientShellDLL/TO2/ScreenDisplay.cpp
+index ff13d8a..6da848e 100644
+--- a/Game/ClientShellDLL/TO2/ScreenDisplay.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenDisplay.cpp
+@@ -810,10 +810,8 @@ void CScreenDisplay::UpdateHelpText()
+ 		LTFLOAT verticalFOV = g_pInterfaceResMgr->GetVerticalFOV(m_nFOV);
+ 		LTFLOAT squareFOV = g_pInterfaceResMgr->Get4x3HorizontalFOV(verticalFOV);
+ 
+-		HSTRING hHelpTxt = g_pLTClient->FormatString(IDS_HELP_FOV, std::to_string((int)std::floor(squareFOV)).c_str());
+-		std::string helpText = g_pLTClient->GetStringData(hHelpTxt);	
++		std::string helpText = FormatTempString(IDS_HELP_FOV, std::to_string((int)std::floor(squareFOV)).c_str());
+ 		s_pHelpStr->SetText(helpText.c_str());
+-		g_pLTClient->FreeString(hHelpTxt);
+ 		m_dwCurrHelpID = 0;
+ 		return;
+ 	}
+diff --git a/Game/ClientShellDLL/TO2/ScreenEndCoopMission.cpp b/Game/ClientShellDLL/TO2/ScreenEndCoopMission.cpp
+index ee0bd5a..86dfcac 100644
+--- a/Game/ClientShellDLL/TO2/ScreenEndCoopMission.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenEndCoopMission.cpp
+@@ -96,7 +96,7 @@ void CScreenEndCoopMission::OnFocus(LTBOOL bFocus)
+ 		g_pInterfaceMgr->CloseMessageBox(LTFALSE);
+ 
+ 		g_fDuration = 0.0f;
+-		char szString[256] = "";
++		char szString[1024] = "";
+ 
+ 		int nMission = g_pMissionMgr->GetCurrentMission();
+ 		MISSION* pMission = g_pMissionButeMgr->GetMission(nMission);
+@@ -130,7 +130,7 @@ void CScreenEndCoopMission::OnFocus(LTBOOL bFocus)
+ 		uint32 nLocalID = 0;
+ 		g_pLTClient->GetLocalClientID (&nLocalID);
+ 
+-		char szTmp[64];
++		char szTmp[256];
+ 		while (pInfo)
+ 		{
+ 			CLTGUIColumnCtrl *pCtrl=CreateColumnCtrl(NULL,NULL,kDefaultPos,LTTRUE);
+diff --git a/Game/ClientShellDLL/TO2/ScreenEndMission.cpp b/Game/ClientShellDLL/TO2/ScreenEndMission.cpp
+index 560bcda..7fea6ab 100644
+--- a/Game/ClientShellDLL/TO2/ScreenEndMission.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenEndMission.cpp
+@@ -99,7 +99,7 @@ void CScreenEndMission::OnFocus(LTBOOL bFocus)
+ 		g_pInterfaceMgr->CloseMessageBox(LTFALSE);
+ 
+ 		g_fDuration = 0.0f;
+-		char szString[256] = "";
++		char szString[1024] = "";
+ 
+ 		int nMission = g_pMissionMgr->GetCurrentMission();
+ 		MISSION* pMission = g_pMissionButeMgr->GetMission(nMission);
+diff --git a/Game/ClientShellDLL/TO2/ScreenGame.cpp b/Game/ClientShellDLL/TO2/ScreenGame.cpp
+index 5564acc..b684646 100644
+--- a/Game/ClientShellDLL/TO2/ScreenGame.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenGame.cpp
+@@ -80,7 +80,7 @@ LTBOOL CScreenGame::Build()
+ 	AddTextItem(IDS_CONTROLS_CROSSHAIR, CMD_CROSSHAIR, IDS_HELP_CROSSHAIRMENU);
+ 
+ 	CLTGUICycleCtrl* pCycle = AddCycle(IDS_DISPLAY_SUBTITLES,IDS_HELP_SUBTITLES,kGap,&m_nSubtitles);
+-	char szTmp[64];
++	char szTmp[256];
+     FormatString(IDS_OFF,szTmp,sizeof(szTmp));
+ 	pCycle->AddString(szTmp);
+ 
+@@ -121,7 +121,7 @@ LTBOOL CScreenGame::Build()
+ 	pCycle = AddCycle(IDS_HUDLAYOUT,IDS_HELP_HUDLAYOUT,kGap,&m_nLayout);
+ 	for (int hl = 0; hl < g_pLayoutMgr->GetNumHUDLayouts(); hl++)
+ 	{
+-		char szTmpBuffer[128];
++		char szTmpBuffer[512];
+ 		FormatString(g_pLayoutMgr->GetLayoutName(hl),szTmpBuffer,sizeof(szTmpBuffer));
+ 		pCycle->AddString(szTmpBuffer);
+ 	}
+diff --git a/Game/ClientShellDLL/TO2/ScreenHost.cpp b/Game/ClientShellDLL/TO2/ScreenHost.cpp
+index 4c133b5..a2d4d22 100644
+--- a/Game/ClientShellDLL/TO2/ScreenHost.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenHost.cpp
+@@ -744,7 +744,7 @@ void CScreenHost::CreateDefaultCampaign()
+ 		remove(sFN.c_str());
+ 	}
+ 
+-	char szString[256];
++	char szString[1024];
+ 	char szNum[4];
+ 
+ 	sprintf(szNum, "%d", (IsCoopMultiplayerGameType() ? 0 : 1) );
+diff --git a/Game/ClientShellDLL/TO2/ScreenHostLevels.cpp b/Game/ClientShellDLL/TO2/ScreenHostLevels.cpp
+index 4cb4b4b..7744a8d 100644
+--- a/Game/ClientShellDLL/TO2/ScreenHostLevels.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenHostLevels.cpp
+@@ -325,7 +325,7 @@ void CScreenHostLevels::LoadMissionList()
+ 
+ 	if (!m_pSelMissions) return;
+ 
+-	char szString[256];
++	char szString[1024];
+ 	CWinUtil::WinGetPrivateProfileString( "MissionList", "LoopMissions", "0", szString, ARRAY_LEN( szString ), m_sCampaignFile.c_str());
+ 
+ 	m_bLoopMissions = ( atoi(szString) > 0 );
+@@ -395,7 +395,7 @@ void CScreenHostLevels::SaveMissionList()
+ 
+ 	remove(m_sCampaignFile.c_str());
+ 
+-	char szString[256];
++	char szString[1024];
+ 	char szNum[4];
+ 
+ 	sprintf(szNum, "%d", (m_bLoopMissions ? 1 : 0) );
+diff --git a/Game/ClientShellDLL/TO2/ScreenHostMission.cpp b/Game/ClientShellDLL/TO2/ScreenHostMission.cpp
+index 1ad9b3e..f480226 100644
+--- a/Game/ClientShellDLL/TO2/ScreenHostMission.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenHostMission.cpp
+@@ -415,7 +415,7 @@ void CScreenHostMission::UpdateCampaignName()
+ 
+ 	if (isDefault)
+ 	{
+-		char szTmp[64];
++		char szTmp[256];
+ 		LoadString(IDS_HOST_CAMPAIGN_DEFAULT,szTmp,sizeof(szTmp));
+ 		m_pCurrent->SetString(FormatTempString(IDS_CURRENT_CAMPAIGN,szTmp));
+ 		m_pLevels->Enable(false);
+@@ -560,7 +560,7 @@ void CScreenHostMission::NewCampaign(const std::string& campaignName)
+ 	}
+ 
+ 
+-	char szString[256];
++	char szString[1024];
+ 	char szNum[4];
+ 
+ 	CWinUtil::WinWritePrivateProfileString( "MissionList", "LoopMissions", "0", fn.c_str());
+diff --git a/Game/ClientShellDLL/TO2/ScreenJoin.cpp b/Game/ClientShellDLL/TO2/ScreenJoin.cpp
+index 1684837..79de12d 100644
+--- a/Game/ClientShellDLL/TO2/ScreenJoin.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenJoin.cpp
+@@ -277,7 +277,7 @@ LTBOOL CScreenJoin::Build()
+ 			
+ 	// status text -----------------------------------------------
+ 	pos = g_pLayoutMgr->GetScreenCustomPoint(SCREEN_ID_JOIN,"StatusPos");
+-	char szTmp[256] = "";
++	char szTmp[1024] = "";
+ 	LoadString(IDS_WAITING,szTmp,sizeof(szTmp));
+ 	m_pStatusCtrl = AddTextItem(FormatTempString(IDS_STATUS_STRING,szTmp), 0, 0, pos, LTTRUE);
+ 
+@@ -643,7 +643,7 @@ void CScreenJoin::ReadCurServerList()
+ 		CServerEntry entry;
+ 		entry.m_sAddress.clear();
+ 
+-		char aStringBuffer[256];
++		char aStringBuffer[1024];
+ 
+ 		// Point at this server
+ 		if (!pServerDir->SetActivePeer(pPeer.c_str())) {
+@@ -747,7 +747,7 @@ void CScreenJoin::DisplayCurServerList()
+ 
+ 		m_cServerList[i].m_bDisplayed = true;
+ 
+-		char aTempBuffer[256];
++		char aTempBuffer[1024];
+ 
+ 		memset(aTempBuffer, 0, sizeof(aTempBuffer));
+ 
+@@ -1015,7 +1015,7 @@ bool CScreenJoin::ChangeState(EState eNewState)
+ 
+ void CScreenJoin::Update()
+ {
+-	char aTempBuffer[256];
++	char aTempBuffer[1024];
+ 
+ 	FormatString(IDS_STATUS_STRING,aTempBuffer,sizeof(aTempBuffer),g_pClientMultiplayerMgr->GetServerDir()->GetCurStatusString());
+ 	m_pStatusCtrl->SetString(aTempBuffer);
+@@ -1467,7 +1467,7 @@ void CScreenJoin::Escape()
+ 
+ void CScreenJoin::ReadDMDetails(std::string& sOptions,CLTMsgRef_Read& cRead)
+ {
+-	char aStringBuffer[256];
++	char aStringBuffer[1024];
+ 	bool bSkills = cRead->Readbool();
+ /*
+ 	sprintf(aStringBuffer,"%s: ",LoadTempString(IDS_USE_SKILLS));
+@@ -1529,7 +1529,7 @@ void CScreenJoin::ReadDMDetails(std::string& sOptions,CLTMsgRef_Read& cRead)
+ 
+ void CScreenJoin::ReadCoopDetails(std::string& sOptions,CLTMsgRef_Read& cRead)
+ {
+-	char aStringBuffer[256];
++	char aStringBuffer[1024];
+ 	bool bSkills = cRead->Readbool();
+ 	sprintf(aStringBuffer,"%s: ",LoadTempString(IDS_USE_SKILLS));
+ 	sOptions += aStringBuffer;
+diff --git a/Game/ClientShellDLL/TO2/ScreenJoinLAN.cpp b/Game/ClientShellDLL/TO2/ScreenJoinLAN.cpp
+index d394db0..281588a 100644
+--- a/Game/ClientShellDLL/TO2/ScreenJoinLAN.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenJoinLAN.cpp
+@@ -73,7 +73,7 @@ LTBOOL CScreenJoinLAN::Build()
+ 
+ 	m_pFind = AddTextItem(IDS_FIND_SERVERS,CMD_SEARCH,IDS_HELP_FIND_SERVERS);
+ 
+-	char szTmp[64];
++	char szTmp[256];
+ 	m_pPort = AddColumnCtrl(CMD_EDIT_PORT, IDS_HELP_ENTER_PORT);
+ 	FormatString(IDS_PORT,szTmp,sizeof(szTmp));
+ 	m_pPort->AddColumn(szTmp, kColumnWidth);
+diff --git a/Game/ClientShellDLL/TO2/ScreenJukebox.cpp b/Game/ClientShellDLL/TO2/ScreenJukebox.cpp
+index 31c2dce..a688b81 100644
+--- a/Game/ClientShellDLL/TO2/ScreenJukebox.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenJukebox.cpp
+@@ -318,8 +318,5 @@ void CScreenJukebox::UpdateHelpText()
+ 	m_dwCurrHelpID = 1;
+ 
+ 	// Build out string
+-	HSTRING hHelpTxt = g_pLTClient->FormatString(IDS_JUKEBOX_NOW_PLAYING, m_sCurrentSong.c_str());
+-	auto szNowPlaying = g_pLTClient->GetStringData(hHelpTxt);
+-	s_pHelpStr->SetText(szNowPlaying);
+-	g_pLTClient->FreeString(hHelpTxt);
++	s_pHelpStr->SetText(FormatTempString(IDS_JUKEBOX_NOW_PLAYING, m_sCurrentSong.c_str()));
+ }
+diff --git a/Game/ClientShellDLL/TO2/ScreenLoad.cpp b/Game/ClientShellDLL/TO2/ScreenLoad.cpp
+index d73bfd4..bf89c6b 100644
+--- a/Game/ClientShellDLL/TO2/ScreenLoad.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenLoad.cpp
+@@ -214,7 +214,7 @@ void CScreenLoad::ParseSaveString(char const* pszWorldName, char const* pszTitle
+ 	char* pLevelNum = LTNULL;
+ 	if (bUserName)
+ 	{
+-		strncpy(pSG->szUserName,pszTitle,128);
++		SAFE_STRCPY(pSG->szUserName,pszTitle);
+ 	}
+ 	else
+ 	{
+@@ -225,7 +225,7 @@ void CScreenLoad::ParseSaveString(char const* pszWorldName, char const* pszTitle
+ 		pLevelNum = strtok(LTNULL,",");
+ 	}
+ 
+-	strncpy(pSG->szWorldName,pszWorldName,128);
++	SAFE_STRCPY(pSG->szWorldName,pszWorldName);
+ 
+ 	if (pMissionNum)
+ 		mission = atoi(pMissionNum);
+@@ -238,11 +238,11 @@ void CScreenLoad::ParseSaveString(char const* pszWorldName, char const* pszTitle
+ 	{
+ 		if (g_pInterfaceResMgr->IsEnglish())
+ 		{
+-			sprintf (pSG->szTime, "%02d/%02d/%02d %02d:%02d:%02d", pTimeDate->tm_mon + 1, pTimeDate->tm_mday, (pTimeDate->tm_year + 1900) % 100, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
++			sprintf (pSG->szTime, "%04d-%02d-%02d %02d:%02d:%02d", pTimeDate->tm_year + 1900, pTimeDate->tm_mon + 1, pTimeDate->tm_mday, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
+ 		}
+ 		else
+ 		{
+-			sprintf (pSG->szTime, "%02d/%02d/%02d %02d:%02d:%02d", pTimeDate->tm_mday, pTimeDate->tm_mon + 1, (pTimeDate->tm_year + 1900) % 100, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
++			sprintf (pSG->szTime, "%04d-%02d-%02d %02d:%02d:%02d", pTimeDate->tm_year + 1900, pTimeDate->tm_mon + 1, pTimeDate->tm_mday, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
+ 		}
+ 	}
+ 
+@@ -254,8 +254,8 @@ void CScreenLoad::ParseSaveString(char const* pszWorldName, char const* pszTitle
+ 			if (pMission)
+ 			{
+ 				int missionId = pMission->nNameId;
+-				char szMission[64];
+-				char szLevel[64] = "";
++				char szMission[256];
++				char szLevel[256] = "";
+ 				LoadString(missionId,szMission,sizeof(szMission));
+ 				LEVEL* pLevel = g_pMissionButeMgr->GetLevel(mission,level);
+ 				if (pLevel)
+@@ -271,7 +271,7 @@ void CScreenLoad::ParseSaveString(char const* pszWorldName, char const* pszTitle
+ 		}
+ 		else
+ 		{
+-			strncpy(pSG->szUserName,pszWorldName,128);
++			SAFE_STRCPY(pSG->szUserName,pszWorldName);
+ 		}
+ 	}
+ 
+diff --git a/Game/ClientShellDLL/TO2/ScreenLoad.h b/Game/ClientShellDLL/TO2/ScreenLoad.h
+index 868de27..53f9ca4 100644
+--- a/Game/ClientShellDLL/TO2/ScreenLoad.h
++++ b/Game/ClientShellDLL/TO2/ScreenLoad.h
+@@ -20,8 +20,8 @@
+ struct SaveGameData
+ {
+ 	SaveGameData() {szWorldName[0] = LTNULL;szUserName[0] = LTNULL;szTime[0] = LTNULL;}
+-	char szWorldName[128];
+-	char szUserName[128];
++	char szWorldName[256];
++	char szUserName[256];
+ 	char szTime[128];
+ };
+ 
+diff --git a/Game/ClientShellDLL/TO2/ScreenMulti.cpp b/Game/ClientShellDLL/TO2/ScreenMulti.cpp
+index 63cf1c7..9eb6e9b 100644
+--- a/Game/ClientShellDLL/TO2/ScreenMulti.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenMulti.cpp
+@@ -222,7 +222,7 @@ LTBOOL CScreenMulti::Build()
+ 
+ 	// status text -----------------------------------------------
+ 	pos = g_pLayoutMgr->GetScreenCustomPoint(SCREEN_ID_MULTI,"StatusPos");
+-	char szTmp[256] = "";
++	char szTmp[1024] = "";
+ 	LoadString(IDS_WAITING,szTmp,sizeof(szTmp));
+ 	m_pStatusCtrl = AddTextItem(FormatTempString(IDS_STATUS_STRING,szTmp), 0, 0, pos, LTTRUE);
+ 	m_pStatusCtrl->SetFont(NULL, nMOTDSize);
+@@ -485,7 +485,7 @@ void CScreenMulti::Update()
+ 		return;
+ 	}
+ 
+-	char aTempBuffer[256];
++	char aTempBuffer[1024];
+ 
+ 	FormatString(IDS_STATUS_STRING,aTempBuffer,sizeof(aTempBuffer),g_pClientMultiplayerMgr->GetServerDir()->GetCurStatusString());
+ 	m_pStatusCtrl->SetString(aTempBuffer);
+diff --git a/Game/ClientShellDLL/TO2/ScreenPerformance.cpp b/Game/ClientShellDLL/TO2/ScreenPerformance.cpp
+index 0a0c77b..cff4718 100644
+--- a/Game/ClientShellDLL/TO2/ScreenPerformance.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenPerformance.cpp
+@@ -128,7 +128,7 @@ LTBOOL CScreenPerformance::Build()
+ 		m_pPerformance->AddString(g_pPerformanceMgr->m_ConfigList[i]->szNiceName);
+ 	}
+ 
+-	char szTmp[64];
++	char szTmp[256];
+ 	FormatString(IDS_CUSTOM,szTmp,sizeof(szTmp));
+ 	m_pPerformance->AddString(szTmp);
+ 
+@@ -149,8 +149,8 @@ LTBOOL CScreenPerformance::Build()
+ 	m_nextPos.y += g_pLayoutMgr->GetScreenFontSize((eScreenID)m_nScreenID);;
+ 	m_pPerformanceTest = AddTextItem(IDS_PERFORMANCE_TEST,CMD_CUSTOM,IDS_HELP_PERFORMANCE_TEST);
+ 
+-	char szOn[32] = "";
+-	char szOff[32] = "";
++	char szOn[64] = "";
++	char szOff[64] = "";
+ 	LoadString(IDS_ON,szOn,sizeof(szOn));
+ 	LoadString(IDS_OFF,szOff,sizeof(szOff));
+ 
+diff --git a/Game/ClientShellDLL/TO2/ScreenPlayerSkills.cpp b/Game/ClientShellDLL/TO2/ScreenPlayerSkills.cpp
+index 23d9b84..832b8b1 100644
+--- a/Game/ClientShellDLL/TO2/ScreenPlayerSkills.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenPlayerSkills.cpp
+@@ -109,7 +109,7 @@ LTBOOL CScreenPlayerSkills::Build()
+ 			for (int j = 0; j < kNumSkillLevels; j++)
+ 			{
+ 				eSkillLevel nxt = (eSkillLevel)(j+1);
+-				char szTemp[32];
++				char szTemp[128];
+ 				
+ 
+ 				if ( nxt < kNumSkillLevels)
+@@ -273,7 +273,7 @@ void CScreenPlayerSkills::Escape()
+ 
+ 	if (m_nPool > 0)
+ 	{
+-		char szTemp[512];
++		char szTemp[2048];
+ 		FormatString(IDS_CONFIRM_SKILLS,szTemp,sizeof(szTemp),m_nPool);
+ 		MBCreate mb;
+ 		mb.eType = LTMB_YESNO;
+diff --git a/Game/ClientShellDLL/TO2/ScreenPlayerTeam.cpp b/Game/ClientShellDLL/TO2/ScreenPlayerTeam.cpp
+index caa69eb..5b25cbd 100644
+--- a/Game/ClientShellDLL/TO2/ScreenPlayerTeam.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenPlayerTeam.cpp
+@@ -267,7 +267,7 @@ void CScreenPlayerTeam::SelectTeam(uint8 nTeam)
+ 
+ void CScreenPlayerTeam::UpdateTeam()
+ {
+-	char szTemp[128];
++	char szTemp[512];
+ 	uint8 nPlayers[2] = {0,0};
+ 
+ 	UpdateTimer.Start(3.0f);
+diff --git a/Game/ClientShellDLL/TO2/ScreenProfile.h b/Game/ClientShellDLL/TO2/ScreenProfile.h
+index 5bccaad..1804667 100644
+--- a/Game/ClientShellDLL/TO2/ScreenProfile.h
++++ b/Game/ClientShellDLL/TO2/ScreenProfile.h
+@@ -18,7 +18,7 @@
+ #include <vector>
+ #include <string>
+ 
+-const int LT_MAX_PROFILE_LEN = 16;
++const int LT_MAX_PROFILE_LEN = 49;
+ 
+ class CScreenProfile : public CBaseScreen
+ {
+diff --git a/Game/ClientShellDLL/TO2/ScreenSave.cpp b/Game/ClientShellDLL/TO2/ScreenSave.cpp
+index 25cf8f2..9d6bbab 100644
+--- a/Game/ClientShellDLL/TO2/ScreenSave.cpp
++++ b/Game/ClientShellDLL/TO2/ScreenSave.cpp
+@@ -37,7 +37,7 @@ namespace
+ 	}
+ 	CLTGUIColumnCtrl* g_pColCtrl = LTNULL;
+ 
+-	char g_szOldName[40]	= { '\0' };
++	char g_szOldName[256]	= { '\0' };
+ 	char g_szOldTime[40]	= { '\0' };
+ 
+ 	int kNameWidth = 0;
+@@ -205,11 +205,11 @@ void CScreenSave::BuildSavedLevelList()
+ 				{
+ 					if (g_pInterfaceResMgr->IsEnglish())
+ 					{
+-						sprintf (strTime, "%02d/%02d/%02d %02d:%02d:%02d", pTimeDate->tm_mon + 1, pTimeDate->tm_mday, (pTimeDate->tm_year + 1900) % 100, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
++						sprintf (strTime, "%04d-%02d-%02d %02d:%02d:%02d", pTimeDate->tm_year + 1900, pTimeDate->tm_mon + 1, pTimeDate->tm_mday, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
+ 					}
+ 					else
+ 					{
+-						sprintf (strTime, "%02d/%02d/%02d %02d:%02d:%02d", pTimeDate->tm_mday, pTimeDate->tm_mon + 1, (pTimeDate->tm_year + 1900) % 100, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
++						sprintf (strTime, "%04d-%02d-%02d %02d:%02d:%02d", pTimeDate->tm_year + 1900, pTimeDate->tm_mon + 1, pTimeDate->tm_mday, pTimeDate->tm_hour, pTimeDate->tm_min, pTimeDate->tm_sec);
+ 					}
+ 
+ 				}
+@@ -268,7 +268,7 @@ void CScreenSave::BuildSavedLevelList()
+ 		pCtrl->AddColumn("", kIndent, LTTRUE);
+ 
+ 		// The world name column
+-		char szTmp[64];
++		char szTmp[256];
+ 		FormatString(IDS_EMPTY,szTmp,sizeof(szTmp));
+ 		pCtrl->AddColumn(szTmp, kNameWidth);
+ 
+@@ -319,7 +319,7 @@ LTBOOL CScreenSave::HandleKeyDown(int key, int rep)
+ 
+ void CScreenSave::NameSaveGame(uint32 slot, int index)
+ {
+-	sprintf(m_szSaveName,"%s", g_pMissionMgr->GetCurrentWorldName());
++	LTStrCpy(m_szSaveName, g_pMissionMgr->GetCurrentWorldName(), sizeof(m_szSaveName));
+ 
+ 	if (!g_pMissionMgr->IsCustomLevel())
+ 	{
+@@ -329,8 +329,8 @@ void CScreenSave::NameSaveGame(uint32 slot, int index)
+ 		if (pMission)
+ 		{
+ 			int missionId = pMission->nNameId;
+-			char szMission[40] = "";
+-			char szLevel[40] = "";
++			char szMission[256] = "";
++			char szLevel[256] = "";
+ 			LoadString(missionId,szMission,sizeof(szMission));
+ 			LEVEL* pLevel = g_pMissionButeMgr->GetLevel(missionNum,sceneNum);
+ 			if (pLevel)
+@@ -339,9 +339,9 @@ void CScreenSave::NameSaveGame(uint32 slot, int index)
+ 			}
+ 
+ 			if(strlen(szLevel))
+-				sprintf(m_szSaveName,"%s",szLevel);
++				LTStrCpy(m_szSaveName, szLevel, sizeof(m_szSaveName));
+ 			else
+-				sprintf(m_szSaveName,"%s",szMission);
++				LTStrCpy(m_szSaveName, szMission, sizeof(m_szSaveName));
+ 		}
+ 	}
+ 	
+@@ -362,7 +362,7 @@ void CScreenSave::NameSaveGame(uint32 slot, int index)
+ 	mb.eType = LTMB_EDIT;
+ 	mb.pFn = EditCallBack;
+ 	mb.pString = m_szSaveName;
+-	mb.nMaxChars = 40;
++	mb.nMaxChars = sizeof(m_szSaveName) - 1;
+ 	g_pInterfaceMgr->ShowMessageBox(IDS_ENTER_NAME,&mb);
+ 
+ }
+diff --git a/Game/ClientShellDLL/TO2/ScreenSave.h b/Game/ClientShellDLL/TO2/ScreenSave.h
+index 9f0fa09..063b6df 100644
+--- a/Game/ClientShellDLL/TO2/ScreenSave.h
++++ b/Game/ClientShellDLL/TO2/ScreenSave.h
+@@ -37,7 +37,7 @@ protected:
+ 
+ 	void	NameSaveGame(uint32 slot, int index);
+ 
+-	char				m_szSaveName[40];
++	char				m_szSaveName[121];
+ 
+ };
+ 
+diff --git a/Game/ClientShellDLL/TO2/TO2GameClientShell.cpp b/Game/ClientShellDLL/TO2/TO2GameClientShell.cpp
+index 0464e89..933131f 100644
+--- a/Game/ClientShellDLL/TO2/TO2GameClientShell.cpp
++++ b/Game/ClientShellDLL/TO2/TO2GameClientShell.cpp
+@@ -20,6 +20,9 @@
+ 
+ #include "InfoFromSE.h"
+ 
++#include <dwmapi.h>
++#pragma comment(lib, "dwmapi.lib")
++
+ VarTrack			g_vtMaxFPS;						// MaxFramerate				<0...>
+ VarTrack			g_vtLockFPS;					// FramerateLock			<0-1>
+ VarTrack			g_vtShowFPS;					// ShowFramerate			<0-1>
+@@ -166,6 +169,24 @@ void CTO2GameClientShell::OnMessage(ILTMessage_Read *pMsg)
+ 	CGameClientShell::OnMessage(pMsg);
+ }
+ 
++// Refresh rate of the desktop, which the borderless window is composed at
++static double GetRefreshRate()
++{
++	static double s_fRate = 60.0;
++	static DWORD s_dwNextCheck = 0;
++	DWORD dwNow = GetTickCount();
++	if ((int)(dwNow - s_dwNextCheck) >= 0)
++	{
++		s_dwNextCheck = dwNow + 2000;
++		DWM_TIMING_INFO info;
++		info.cbSize = sizeof(info);
++		if (SUCCEEDED(DwmGetCompositionTimingInfo(NULL, &info)) && info.rateRefresh.uiDenominator)
++			s_fRate = (double)info.rateRefresh.uiNumerator / info.rateRefresh.uiDenominator;
++		if (s_fRate < 50.0 || s_fRate > 500.0) s_fRate = 60.0;
++	}
++	return s_fRate;
++}
++
+ void CTO2GameClientShell::LimitFramerate()
+ {
+ 
+@@ -182,16 +203,28 @@ void CTO2GameClientShell::LimitFramerate()
+ 	if ((m_bLockFramerate && g_vtLockFPS.GetFloat()))
+ 	{
+ 		// Limit our framerate so the game actually runs properly.
+-		LARGE_INTEGER NewTime;
+-
+-		while (1) {
+-			QueryPerformanceCounter(&NewTime);
+-			auto lTime = NewTime.QuadPart - m_lNextUpdate;
+-			if (lTime > m_lFrametime) {
+-				m_lNextUpdate = NewTime.QuadPart;
+-				break;
++		// With the default limit every frame stays on the screen for the same number of refreshes,
++		// 60 frames per second on a 144 Hz monitor stutter.
++		LONGLONG lFrametime = m_lFrametime;
++		if (m_fMaxFPS == 60.0f && !IsMultiplayerGame())
++		{
++			double fRate = GetRefreshRate();
++			GameState eState = m_InterfaceMgr.GetGameState();
++			if (eState != GS_MENU && eState != GS_SCREEN)
++			{
++				int nRefreshes = (int)(fRate / 59.0);	// the game itself is only stable near 60
++				if (nRefreshes > 1) fRate /= nRefreshes;
+ 			}
++			lFrametime = (LONGLONG)(m_lTimerFrequency.QuadPart / fRate);
+ 		}
++
++		LARGE_INTEGER NewTime;
++		m_lNextUpdate += lFrametime;
++		QueryPerformanceCounter(&NewTime);
++		if (NewTime.QuadPart - m_lNextUpdate > lFrametime || m_lNextUpdate - NewTime.QuadPart > lFrametime)
++			m_lNextUpdate = NewTime.QuadPart;
++		while (NewTime.QuadPart < m_lNextUpdate)
++			QueryPerformanceCounter(&NewTime);
+ 	}
+ }
+ 
+diff --git a/Game/Libs/LTGUIMgr/ltguieditctrl.cpp b/Game/Libs/LTGUIMgr/ltguieditctrl.cpp
+index 11bf694..4ced913 100644
+--- a/Game/Libs/LTGUIMgr/ltguieditctrl.cpp
++++ b/Game/Libs/LTGUIMgr/ltguieditctrl.cpp
+@@ -2,6 +2,7 @@
+ //
+ //////////////////////////////////////////////////////////////////////
+ 
++#include <windows.h>
+ #include "ltguimgr.h"
+ #include "ltguieditctrl.h"
+ #include "vkdefs.h"
+@@ -9,18 +10,49 @@
+ #include <locale.h>
+ 
+ 
+-const uint16 CLTGUIEditCtrl::kMaxLength = 64;
++const uint16 CLTGUIEditCtrl::kMaxLength = 255;
++
++static DWORD s_nLastTyping = 0;
+ 
+ namespace
+ {
++	// Texts are UTF-8.  The caret counts characters, the maximum length is in bytes because it is
++	// the size of the buffer that takes the text.
++
+ 	char szString[CLTGUIEditCtrl::kMaxLength+1];
++
++	bool IsTail(char c) { return (c & 0xC0) == 0x80; }
++
++	// Position of a character in the text
++	int ByteOffset(const char *psz, int nChar)
++	{
++		int n = 0;
++		while (nChar-- > 0 && psz[n])
++		{
++			do n++; while (IsTail(psz[n]));
++		}
++		return n;
++	}
++
++	int CharCount(const char *psz)
++	{
++		int nCount = 0;
++		for (; *psz; psz++) if (!IsTail(*psz)) nCount++;
++		return nCount;
++	}
++
++	// Letters of any language, but no signs
++	bool IsLetter(const char *psz, int nBytes)
++	{
++		if (nBytes == 1) return isalpha((unsigned char)*psz) != 0;
++		wchar_t wide[2];
++		return MultiByteToWideChar(CP_UTF8, 0, psz, nBytes, wide, 2) == 1 && IsCharAlphaW(wide[0]);
++	}
+ 	
+-	LTBOOL IsFileFriendly(char c, bool isFirst)
++	LTBOOL IsFileFriendly(const char *psz, int nBytes, bool isFirst)
+ 	{
+-		static const char* pszOKChars = " _";
+-		if (isalnum(c)) return LTTRUE;
+-		if (strchr(pszOKChars,c) && !isFirst) return LTTRUE;
+-		return LTFALSE;
++		if (IsLetter(psz, nBytes) || (nBytes == 1 && isdigit((unsigned char)*psz))) return LTTRUE;
++		return nBytes == 1 && !isFirst && strchr(" _", *psz) != NULL;
+ 	}
+ }
+ 
+@@ -40,6 +72,8 @@ CLTGUIEditCtrl::CLTGUIEditCtrl()
+ 
+ 	m_nMaxLength = 0;
+ 	m_nCaretPos = 0;
++	m_nPending = 0;
++	m_nNeeded = 0;
+ 	m_pStringValue = LTNULL;
+ 
+     m_bCaretEnabled = LTFALSE;
+@@ -137,6 +171,9 @@ void CLTGUIEditCtrl::Render ()
+ 	if ( !m_pText || !IsVisible())
+ 		return;
+ 
++	if (m_bCaretEnabled && IsEnabled())
++		s_nLastTyping = GetTickCount();
++
+     uint32 color = GetCurrentColor();
+ 
+ 	// Render the text
+@@ -259,7 +296,8 @@ void CLTGUIEditCtrl::SetText(const char *pString)
+ 		m_pText->SetCharScreenHeight(m_nFontSize);
+ 		CalculateSize();
+ 	}
+-	m_nCaretPos = strlen(pString);
++	m_nCaretPos = CharCount(pString);
++	m_nPending = 0;
+ }
+ const char* CLTGUIEditCtrl::GetText()
+ {
+@@ -292,27 +330,21 @@ void CLTGUIEditCtrl::ApplyPosition(float fScale, int nOffset)
+ }
+ 
+ 
+-// Add a character to the end
+-void CLTGUIEditCtrl::AddCharacter(char c)
++// Insert a character at the caret
++void CLTGUIEditCtrl::AddCharacter(const char *pszChar, int nBytes)
+ {
+ 	if (!m_pText)
+ 		return;
+ 
+ 	// Check to see are at our buffer limit
+-	if (m_pText->GetLength() >= m_nMaxLength)
+-		return;
+-
+-	
+ 	SAFE_STRCPY(szString,m_pText->GetText());
+-	int nIndex = strlen(szString);
+-
+-	while (nIndex > m_nCaretPos)
+-	{
+-		szString[nIndex] = szString[nIndex-1];
+-		nIndex--;
+-	}
++	int nLength = strlen(szString);
++	if (nLength + nBytes > m_nMaxLength)
++		return;
+ 
+-	szString[nIndex]	= c;
++	int nIndex = ByteOffset(szString, m_nCaretPos);
++	memmove(szString + nIndex + nBytes, szString + nIndex, nLength - nIndex + 1);
++	memcpy(szString + nIndex, pszChar, nBytes);
+ 	m_nCaretPos++;
+ 	m_pText->SetText(szString);
+ 
+@@ -330,30 +362,19 @@ void CLTGUIEditCtrl::AddCharacter(char c)
+ 
+ }
+ 
+-// Remove a character from the end
++// Remove the character behind the caret
+ void CLTGUIEditCtrl::RemoveCharacter()
+ {
+ 	if (!m_pText)
+ 		return;
+ 
+-	// Check to see have any chars
+-	if (m_pText->GetLength() < 1)
+-		return;
+-
+ 	SAFE_STRCPY(szString,m_pText->GetText());
+ 
+-	int nEnd=strlen(szString);
+-	if (nEnd > m_nCaretPos)
++	int nIndex = ByteOffset(szString, m_nCaretPos);
++	if (szString[nIndex])
+ 	{
+-		int nIndex = m_nCaretPos;
+-
+-		while (nIndex < nEnd)
+-		{
+-			szString[nIndex] = szString[nIndex+1];
+-			nIndex++;
+-		}
+-
+-		szString[nIndex]='\0';
++		int nNext = nIndex + ByteOffset(szString + nIndex, 1);
++		memmove(szString + nIndex, szString + nNext, strlen(szString + nNext) + 1);
+ 		m_pText->SetText(szString);
+ 	}
+ 
+@@ -361,6 +382,12 @@ void CLTGUIEditCtrl::RemoveCharacter()
+ 
+ }
+ 
++// True while the player can type into a control
++bool CLTGUIEditCtrl::IsTyping()
++{
++	return s_nLastTyping && GetTickCount() - s_nLastTyping < 250;
++}
++
+ // Handles a key press
+ LTBOOL CLTGUIEditCtrl::HandleKeyDown(int key, int rep)
+ {
+@@ -403,26 +430,45 @@ LTBOOL CLTGUIEditCtrl::HandleKeyDown(int key, int rep)
+ LTBOOL CLTGUIEditCtrl::HandleChar(unsigned char c)
+ {
+     if (CLTGUICtrl::HandleChar(c)) return LTTRUE;
+-    if (c < ' ') return LTFALSE;
++    if (c < ' ' || c == 0x7F) return LTFALSE;
++
++	// Characters arrive byte by byte
++	if (c >= 0xC0)
++	{
++		m_nPending = 0;
++		m_nNeeded = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : 2;
++	}
++	else if (c < 0x80)
++	{
++		m_nPending = 0;
++		m_nNeeded = 1;
++	}
++	else if (!m_nPending)
++		return LTFALSE;
++
++	m_Pending[m_nPending++] = (char)c;
++	if (m_nPending < m_nNeeded) return LTTRUE;
++	int nBytes = m_nPending;
++	m_nPending = 0;
+ 
+ 	switch	(m_eInputMode)
+ 	{
+ 	case kInputAlphaNumeric:
+-		if (!isalnum(c)) return LTFALSE;
++		if (!IsLetter(m_Pending,nBytes) && !(nBytes == 1 && isdigit(c))) return LTFALSE;
+ 		break;
+ 	case kInputAlphaOnly:
+-		if (!isalpha(c)) return LTFALSE;
++		if (!IsLetter(m_Pending,nBytes)) return LTFALSE;
+ 		break;
+ 	case kInputNumberOnly:
+-		if (!isdigit(c)) return LTFALSE;
++		if (nBytes > 1 || !isdigit(c)) return LTFALSE;
+ 		break;
+ 	case kInputFileFriendly:
+-		if (!IsFileFriendly(c,(m_nCaretPos == 0))) return LTFALSE;
++		if (!IsFileFriendly(m_Pending,nBytes,(m_nCaretPos == 0))) return LTFALSE;
+ 		break;
+ 	};
+ 
+ 
+-	AddCharacter(c);
++	AddCharacter(m_Pending,nBytes);
+     return LTTRUE;
+ }
+ 
+@@ -527,11 +573,14 @@ void CLTGUIEditCtrl::SetMaxLength(uint16 nMaxLength)
+ 		nMaxLength = kMaxLength;
+ 	m_nMaxLength = nMaxLength;
+ 
+-	if (m_pText && m_nMaxLength < m_pText->GetLength())
++	if (m_pText && m_nMaxLength < strlen(m_pText->GetText()))
+ 	{
+ 		SAFE_STRCPY(szString,m_pText->GetText());
+-		szString[m_nMaxLength] = '\0';
++		int nEnd = m_nMaxLength;
++		while (nEnd > 0 && IsTail(szString[nEnd])) nEnd--;
++		szString[nEnd] = '\0';
+ 		m_pText->SetText(szString);
++		m_nCaretPos = Min((int)m_nCaretPos, CharCount(szString));
+ 	}
+ }
+ 
+@@ -548,6 +597,10 @@ LTBOOL CLTGUIEditCtrl::OnLButtonUp(int x, int y)
+ 	while (nIndex < nMax && x > pPolys[nIndex].verts[1].x)
+ 		nIndex++;
+ 
++	// In the right half of a character the caret goes behind it
++	if (nIndex < nMax && x > (pPolys[nIndex].verts[0].x + pPolys[nIndex].verts[1].x) * 0.5f)
++		nIndex++;
++
+ 	m_nCaretPos = nIndex;
+ 
+ 	return LTTRUE;
+diff --git a/Game/Libs/LTGUIMgr/ltguieditctrl.h b/Game/Libs/LTGUIMgr/ltguieditctrl.h
+index feb7867..b53d40c 100644
+--- a/Game/Libs/LTGUIMgr/ltguieditctrl.h
++++ b/Game/Libs/LTGUIMgr/ltguieditctrl.h
+@@ -77,6 +77,9 @@ public:
+ 
+ 	static const uint16	kMaxLength;
+ 
++	// True while the player can type into a control
++	static bool		IsTyping();
++
+ 	// Set the character input mode
+ 	enum eInputMode
+ 	{
+@@ -91,7 +94,7 @@ public:
+ 
+ protected:
+ 	// Add a character to the end
+-	void			AddCharacter(char c);
++	void			AddCharacter(const char *pszChar, int nBytes);
+ 
+ 	// Remove a character from the end
+ 	void			RemoveCharacter();
+@@ -113,6 +116,9 @@ protected:
+ 
+ 	uint16			m_nMaxLength;			// The maximum length for the string
+ 	uint16			m_nCaretPos;
++	char			m_Pending[4];			// first bytes of a character that is not complete yet
++	int				m_nPending;
++	int				m_nNeeded;
+ 	char			*m_pStringValue;		// The pointer that is updated in the UpdateData function
+ 
+     LTBOOL          m_bCaretEnabled;
+diff --git a/Game/Libs/LTGUIMgr/ltguitextitemctrl.cpp b/Game/Libs/LTGUIMgr/ltguitextitemctrl.cpp
+index d3b03ce..b3f54cb 100644
+--- a/Game/Libs/LTGUIMgr/ltguitextitemctrl.cpp
++++ b/Game/Libs/LTGUIMgr/ltguitextitemctrl.cpp
+@@ -84,8 +84,8 @@ void CLTGUITextCtrl::SetString(const char *pString)
+ 		return;
+ 
+ 	int nLen = strlen(pString);
+-	ASSERT(nLen < 1024);
+-	if (nLen >= 1024)
++	ASSERT(nLen < 8192);
++	if (nLen >= 8192)
+ 		return;
+ 
+ 
+diff --git a/Game/ObjectDLL/ObjectShared/GameServerShell.cpp b/Game/ObjectDLL/ObjectShared/GameServerShell.cpp
+index 304d1a8..2847619 100644
+--- a/Game/ObjectDLL/ObjectShared/GameServerShell.cpp
++++ b/Game/ObjectDLL/ObjectShared/GameServerShell.cpp
+@@ -1804,7 +1804,7 @@ void CGameServerShell::HandlePlayerMessage (HCLIENT hSender, ILTMessage_Read *pM
+ 		if( !pPlayer )
+ 			return;
+         
+-		char szMsg[256] = {0};
++		char szMsg[512] = {0};
+ 		sprintf( szMsg, "%s: %s", pPlayer->GetNetUniqueName(), szString );
+     
+ 		g_pLTServer->CPrint( szMsg );
+@@ -1842,14 +1842,14 @@ void CGameServerShell::HandlePlayerGhostMessage (HCLIENT hSender, ILTMessage_Rea
+ 
+ 
+ 	// retrieve the string they sent
+-	char szString[100];
++	char szString[300];
+ 	szString[0] = 0;
+ 	pMsg->ReadString(szString, sizeof(szString));
+ 
+ 	// So it shows up in GameSrv..
+     if(szString[0] && !(g_pLTServer->GetClientInfoFlags(hSender) & CIF_LOCAL))
+ 	{
+-		char szMsg[256] = {0};
++		char szMsg[512] = {0};
+ 		sprintf( szMsg, "%s: %s", pPlayer->GetNetUniqueName(), szString );
+         
+ 		g_pLTServer->CPrint( szMsg );
+diff --git a/Game/ServerRes/TO2/afxres.h b/Game/ServerRes/TO2/afxres.h
+new file mode 100644
+index 0000000..8c3edc9
+--- /dev/null
++++ b/Game/ServerRes/TO2/afxres.h
+@@ -0,0 +1 @@
++#include <winres.h>
+diff --git a/Game/Shared/ProfileUtils.h b/Game/Shared/ProfileUtils.h
+index 51a4a38..411374f 100644
+--- a/Game/Shared/ProfileUtils.h
++++ b/Game/Shared/ProfileUtils.h
+@@ -23,7 +23,7 @@ class CButeMgr;
+ #define PROFILE_DIR "Profiles\\"
+ #define PROFILE_EXT ".txt"
+ 
+-#define MAX_PROFILE_NAME	16
++#define MAX_PROFILE_NAME	48		// bytes, 16 Chinese characters
+ 
+ 
+ class CoopGameOptions
+diff --git a/Game/Shared/WeaponMgr.cpp b/Game/Shared/WeaponMgr.cpp
+index 2c31b00..465b1b8 100644
+--- a/Game/Shared/WeaponMgr.cpp
++++ b/Game/Shared/WeaponMgr.cpp
+@@ -740,7 +740,7 @@ LTBOOL CWeaponMgr::Init(const char* szAttributeFile)
+ 		}
+ 	}
+ 
+-	char szTmp[128];
++	char szTmp[512];
+ 	m_buteMgr.GetString(WMGR_MULTI_TAG, WMGR_MULTI_DEFAULTS,"", szTmp, sizeof(szTmp));
+ 	m_sMPDefaults = szTmp;
+ 
+@@ -1856,7 +1856,7 @@ LTBOOL WEAPON::Init(CButeMgr & buteMgr, char* aTagName)
+ 
+ 
+ #ifdef _CLIENTBUILD
+-	char szTmp[128] = "";
++	char szTmp[512] = "";
+ 	LoadString(nNameId,szTmp,sizeof(szTmp));
+ 
+ 	char* pTok = strtok(szTmp,"@");
+@@ -2393,7 +2393,7 @@ LTBOOL AMMO::Init(CButeMgr & buteMgr, char* aTagName)
+ 	InitMembers( buteMgr, aTagName );
+ 
+ #ifdef _CLIENTBUILD
+-	char szTmp[128] = "";
++	char szTmp[512] = "";
+ 	LoadString(nNameId,szTmp,sizeof(szTmp));
+ 
+ 	char* pTok = strtok(szTmp,"@");
