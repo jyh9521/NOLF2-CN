@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-- **2.0**：当前版本，已通关测试，在[发布页](https://github.com/jyh9521/NOLF2-CN/releases/tag/2.0)下载。
+- **2.0.1**：当前版本，修复了 2.0 里敌人对话有时没有字幕的问题，在[发布页](https://github.com/jyh9521/NOLF2-CN/releases/tag/2.0.1)下载。2.0 已通关测试。
 - **1.1**：旧方案的最后一个版本，见 [v1.1 发布页](https://github.com/jyh9521/NOLF2-CN/releases/tag/1.1)和[当时的文档](docs/history/v1.1/)。
 - **支持的游戏**：已升级到 1.3 的游戏。启动器会检查 `Lithtech.exe`，版本不对会直接提示。
 - **系统**：Windows 10 1903 或更高版本。
