@@ -5239,6 +5239,26 @@ index 51a4a38..411374f 100644
  
  
  class CoopGameOptions
+diff --git a/Game/Shared/SoundMgr.cpp b/Game/Shared/SoundMgr.cpp
+index c391162..b300fe5 100644
+--- a/Game/Shared/SoundMgr.cpp
++++ b/Game/Shared/SoundMgr.cpp
+@@ -304,12 +304,9 @@ uint32 CGameSoundMgr::GetSoundIdFromFilename(const char* pSoundFile)
+ 
+ 	if (pStr && strstr(pStr, ".wav"))
+ 	{
+-		int nStrLen = strlen(pStr);
+-
+-		char buf[255];
+-		strncpy(buf, pStr, nStrLen - 4);
+-
+-		nId = atol(buf);
++		// Stops at the dot.  A copy of the digits needs a terminating zero: without it a digit that
++		// was left on the stack became part of the id, and the line was played without its subtitle.
++		nId = atol(pStr);
+ 	}
+ 
+ 	return nId;
 diff --git a/Game/Shared/TrackedNodeControlFn.cpp b/Game/Shared/TrackedNodeControlFn.cpp
 index d693408..243826c 100644
 --- a/Game/Shared/TrackedNodeControlFn.cpp
